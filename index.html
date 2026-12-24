@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070e1d">
+  <link rel="icon" href="data:,">
+  <title>🎄 送给你的圣诞树</title>
+  <meta name="description" content="轻触拆开圣诞礼物，看星光长成圣诞树，把祝福送给想见的人。">
+  <style>
+    :root {
+      color-scheme: dark;
+      color: #f8edd7;
+      background: #070e1d;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      width: 100%; height: 100%; margin: 0; overflow: hidden;
+      overscroll-behavior: none; user-select: none;
+      -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #ffe5a3; outline-offset: 4px; }
+    main {
+      position: fixed; inset: 0; isolation: isolate;
+      background: radial-gradient(ellipse at 50% 78%, #27314a 0%, #101d35 36%, #080f21 70%, #04080f 100%);
+    }
+    #sky { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    #start {
+      position: absolute; inset: 0; width: 100%; border: 0; padding: 0;
+      display: grid; align-content: center; justify-items: center; gap: 19px;
+      background: transparent; color: #ffe0a4; font-size: 14px; letter-spacing: .24em;
+    }
+    #start:focus-visible { outline: none; }
+    #start:focus-visible .star-seal { outline: 2px solid #ffedc0; outline-offset: 6px; }
+    .star-seal {
+      position: relative; display: grid; place-items: center; width: 85px; height: 85px;
+      border: 1px solid #ffe0a782; border-radius: 50%;
+      color: #fff0bf; font-size: 41px; line-height: 1; padding: 0 0 3px;
+      background: radial-gradient(circle, #e4ad5c38, #654e3516 65%, #161a240d 72%);
+      box-shadow: 0 0 65px #facc7e22, inset 0 0 24px #facc7e21;
+      text-shadow: 0 0 22px #ffbe65;
+      transition: transform 170ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .star-seal::before, .star-seal::after {
+      content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    }
+    .star-seal::before { inset: -7px; border: 1px solid #ddb86e35; }
+    .star-seal::after { inset: -15px; border: 1px dotted #e4b86c3b; }
+    @media (hover: hover) and (pointer: fine) {
+      #start:hover .star-seal { transform: scale(1.06); }
+      .glass:hover { border-color: #f4d59e9e; background: #28334ddc; }
+    }
+    #greeting {
+      position: absolute; top: var(--greeting-y, 70%); left: 50%; width: min(94%, 580px);
+      transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0;
+    }
+    #greeting h1 {
+      margin: 0; color: #fff0c9;
+      font: italic normal clamp(28px, 7vw, 65px) / 1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.055em; text-shadow: 0 0 27px #ffcb6d81, 0 2px 8px #0b101e;
+    }
+    #replay {
+      position: absolute; top: max(15px, env(safe-area-inset-top)); right: max(15px, env(safe-area-inset-right));
+      width: 43px; height: 43px; padding: 0 0 3px; border-radius: 50%; font-size: 24px;
+    }
+    .glass {
+      border: 1px solid #eccb965c; background: #111c31ce; color: #f8e5c4;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    #tools {
+      position: absolute; inset-inline: 9px;
+      bottom: max(13px, calc(env(safe-area-inset-bottom) + 7px));
+      display: grid; justify-items: center; gap: 7px; pointer-events: none;
+    }
+    #tools p { margin: 0; text-align: center; font-size: clamp(10px, 2.83vw, 12px); text-shadow: 0 1px 8px #000; }
+    #hint { color: #dddce4; }
+    .actions { display: flex; justify-content: center; gap: 8px; pointer-events: auto; }
+    .actions button {
+      min-height: 42px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+      font-size: clamp(11px, 3vw, 13px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glass, .star-seal { transition: none; }
+    }
+
+    body { background: radial-gradient(ellipse at 50% 90%, #182937, #050910 72%); }
+    main {
+      right: auto; left: 50%; width: min(100%, 510px); height: 100%; height: 100dvh;
+      transform: translateX(-50%); box-shadow: 0 0 75px #02050abe;
+    }
+    #start { gap: 10px; touch-action: manipulation; transition: opacity 320ms ease; }
+    #start.opening { opacity: 0; pointer-events: none; }
+    #start .star-seal {
+      width: 99px; height: 99px; margin-bottom: 19px; font-size: 53px;
+      background: radial-gradient(circle, #d2925c43, #3c344831 68%, transparent 75%);
+      animation: gift-sway 4.9s ease-in-out infinite;
+    }
+    @keyframes gift-sway { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-8px) rotate(5deg); } }
+    .cover-title { color: #fff2d2; font: 700 clamp(23px,6.1vw,30px)/1.35 SimSun,"Songti SC",serif; letter-spacing: .08em; }
+    .open-label { color: #ffe2a8; border: 1px solid #e8c08062; background: #3d313251; padding: 8px 13px; border-radius: 999px; }
+    #replay { right: auto; left: max(15px, env(safe-area-inset-left)); z-index: 2; }
+    #audio-toggle {
+      position: absolute; z-index: 2; top: max(15px, env(safe-area-inset-top)); right: max(15px, env(safe-area-inset-right));
+      width: 43px; height: 43px; border-radius: 50%; padding: 0; font-size: 18px;
+    }
+    #audio-toggle .note { display: inline-block; }
+    #audio-toggle.playing .note { animation: note-spin 5s linear infinite; }
+    #audio-toggle:not(.playing) { opacity: .72; }
+    @keyframes note-spin { to { transform: rotate(1turn); } }
+    html[data-paused] #start .star-seal, html[data-paused] #audio-toggle.playing .note { animation-play-state: paused; }
+    #greeting h1 { font-size: clamp(30px, 11.3vw, 57px); }
+    @supports (background-clip: text) {
+      #greeting h1 { background: linear-gradient(#fff8e1 13%, #ffdea0 59%, #e2a75b); background-clip: text; color: transparent; }
+    }
+    #recipient, #blessing, #signature {
+      margin: 0; line-height: 1.5; letter-spacing: .09em; overflow-wrap: anywhere;
+      text-shadow: 0 2px 7px #081022;
+    }
+    #recipient { color: #fff0d3; font-size: clamp(14px, 4.25vw, 19px); margin-top: 8px; min-height: 1.5em; }
+    #blessing { color: #d5e0e9; font-size: clamp(12px, 3.45vw, 15px); min-height: 1.5em; }
+    #signature { color: #efcd99; font-size: 12px; margin-top: 5px; }
+    #share:not([open]) { display: none; }
+    #share {
+      position: fixed; inset: 0; margin: auto; height: fit-content;
+      z-index: 4; width: min(92vw, 365px); max-height: 89%; overflow-y: auto; border: 1px solid #dfbd8669;
+      border-radius: 17px; background: #15283a; color: #f6ecda; padding: 17px;
+      box-shadow: 0 24px 80px #000b; touch-action: auto;
+    }
+    #share::backdrop { background: #030914ab; backdrop-filter: blur(3px); }
+    #share header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+    #share h2 { margin: 0; color: #ffe3a9; font-size: 21px; }
+    #close-share { width: 35px; height: 35px; border-radius: 50%; font-size: 21px; }
+    #share label { display: grid; gap: 5px; margin: 10px 0; font-size: 13px; }
+    #share input, #share textarea {
+      display: block; width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #b8cfc246; border-radius: 7px;
+      background: #0a1725; color: #fff0da; font: inherit; font-size: 16px;
+      user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; touch-action: auto;
+    }
+    #share textarea { resize: none; font-size: 13px; }
+    #make-link { min-height: 41px; width: 100%; margin-top: 5px; border: 1px solid #ffedb6; border-radius: 8px; background: #ffcf92; color: #281d1c; font-weight: 700; }
+    #copy-status { margin: 10px 0 0; color: #f0cc97; font-size: 12px; line-height: 1.5; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-height: 650px) {
+      #tools { gap: 4px; bottom: max(8px, env(safe-area-inset-bottom)); }
+      .actions button { min-height: 34px; }
+    }
+    @media (max-height: 460px) { #greeting h1 { font-size: clamp(24px,6.5vh,36px); } }
+    @media (prefers-reduced-motion: reduce) {
+      #start .star-seal, #audio-toggle.playing .note { animation: none; }
+      #start { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="scene" data-stage="intro">
+    <canvas id="sky" aria-label="圣诞树、星云和烟花。轻点放烟花，双击变换，拖动转树。">当前浏览器需要支持 Canvas。</canvas>
+    <section id="greeting" hidden>
+      <h1>Merry Christmas</h1>
+      <p id="recipient"></p><p id="blessing"></p><p id="signature" hidden></p>
+    </section>
+    <button id="start" type="button" aria-label="你收到一份圣诞礼物，轻触拆开">
+      <span class="star-seal" aria-hidden="true">🎁</span>
+      <span class="cover-title">你收到一份圣诞礼物</span>
+      <span class="open-label">轻触拆开 ✨</span>
+    </button>
+    <button id="replay" class="glass" type="button" aria-label="重播圣诞树" hidden>↺</button>
+    <button id="audio-toggle" class="glass" type="button" aria-label="关闭声音" aria-pressed="false" hidden><span class="note" aria-hidden="true">🎵</span></button>
+    <section id="tools" aria-label="圣诞树控制" hidden>
+      <p id="hint">拖动转树 · 双击变换 · 轻点放烟花</p>
+      <div class="actions"><button id="gift-again" class="glass" type="button">🎁 我也要送</button></div>
+    </section>
+    <dialog id="share" aria-labelledby="share-title">
+      <header><h2 id="share-title">把圣诞树送给朋友</h2><button id="close-share" class="glass" type="button" aria-label="关闭分享">×</button></header>
+      <form id="share-form">
+        <label>送给谁<input id="gift-to" name="to" maxlength="32" placeholder="朋友的称呼" autocomplete="off"></label>
+        <label>我是谁<input id="gift-from" name="from" maxlength="32" placeholder="落款，可留空" autocomplete="off"></label>
+        <button id="make-link" type="submit">生成并复制链接</button>
+        <label id="link-row" hidden>专属链接<textarea id="share-link" readonly rows="2"></textarea></label>
+        <p id="copy-status" role="status"></p>
+      </form>
+    </dialog>
+    <p id="audio-status" class="sr-only" role="status"></p>
+  </main>
+  <script>
+'use strict';
+
+const Xmas = (() => {
+  const TAU = 2 * Math.PI;
+  const GROW_SECONDS = 4;
+  const MORPH_SECONDS = 1.5;
+  const TREE = 0;
+  const SCATTER = 1;
+  const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
+  const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+
+  function spiral(out, height, offset = 0) {
+    const angle = height * TAU * 6.6 + offset;
+    const radius = .443 * (1 - height);
+    out.x = Math.cos(angle) * radius;
+    out.y = -.52 + height * 1.08;
+    out.z = Math.sin(angle) * radius;
+    return out;
+  }
+
+  const growth = seconds => clamp(seconds / GROW_SECONDS);
+  const starHeight = progress => clamp(progress / .92);
+  const lighting = (height, progress) => smooth(clamp((progress - height * .92) / .08));
+  const interpolate = (from, to, seconds, duration = MORPH_SECONDS) => mix(from, to, ease(clamp(seconds / duration)));
+
+  return { TAU, GROW_SECONDS, MORPH_SECONDS, TREE, SCATTER, clamp, mix, smooth, spiral,
+    growth, starHeight, lighting, interpolate };
+})();
+
+
+// 微信分享版沿用 V2 的极光、螺旋粒子、透视、星云和拖动逻辑。
+const { TAU, TREE, SCATTER, clamp, mix, smooth, spiral, growth, starHeight, lighting, interpolate } = Xmas;
+const select = id => document.getElementById(id);
+const scene = select('scene'), sky = select('sky'), ctx = sky.getContext('2d');
+const start = select('start'), replay = select('replay'), greeting = select('greeting'), tools = select('tools');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const audioToggle = select('audio-toggle');
+const DISPLAY_TREE = 6, DISPLAY_NEBULA = 3;
+const FIREWORK_SHOW_AT = 25, FIREWORK_SHOW_SECONDS = 6;
+
+function readName(key) {
+  const entry = location.search.slice(1).split('&').find(part => part.startsWith(key + '='));
+  if (!entry) return '';
+  const raw = entry.slice(key.length + 1).replace(/\+/g, ' ');
+  try { return cleanName(decodeURIComponent(raw)); }
+  catch { return cleanName(raw); }
+}
+function cleanName(text) {
+  return Array.from(text.trim()).slice(0, 24).join('');
+}
+const recipient = readName('to') || '你', sender = readName('from');
+const dedication = Array.from('亲爱的' + recipient + '，圣诞快乐 🎄');
+const wish = Array.from('愿你今夜有好梦，明年有好运');
+const recipientLine = select('recipient'), blessingLine = select('blessing'), signatureLine = select('signature');
+signatureLine.textContent = sender ? '—— ' + sender : '';
+greeting.setAttribute('aria-label', 'Merry Christmas。' + dedication.join('') + '。' + wish.join('') + (sender ? '。' + sender + ' 敬上' : ''));
+
+let width, height, dpr, centerX, centerY, unit;
+let stage = 'intro', raf = 0, previousFrame = null, clock = 0, growAt = 0, greetingAt = 0;
+let yaw = 0, pitch = -.18, zoom = 1, targetZoom = 1, yawVelocity = 0, pitchVelocity = 0, released = 1.5;
+let morph = TREE, morphFrom = TREE, morphTo = TREE, morphAt = -Infinity, nextMorphAt = Infinity;
+let volleyAt = Infinity, volleyIndex = 0, grandAt = 0, grandIndex = 0, typed = -1;
+
+const lightSprites = new Map();
+const particles = [], drawOrder = [];
+const aurora = document.createElement('canvas'), auroraPaint = aurora.getContext('2d');
+const terrain = document.createElement('canvas'), terrainPaint = terrain.getContext('2d');
+const glows = [];
+let lastAurora = -Infinity;
+
+function sprite(color) {
+  if (lightSprites.has(color)) return lightSprites.get(color);
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 48;
+  const paint = tile.getContext('2d');
+  const halo = paint.createRadialGradient(24, 24, 0, 24, 24, 24);
+  halo.addColorStop(0, '#fffdf2');
+  halo.addColorStop(.075, color);
+  halo.addColorStop(.21, `${color}dc`);
+  halo.addColorStop(.4, `${color}50`);
+  halo.addColorStop(.68, `${color}15`);
+  halo.addColorStop(1, `${color}00`);
+  paint.fillStyle = halo;
+  paint.fillRect(0, 0, 48, 48);
+  lightSprites.set(color, tile);
+  return tile;
+}
+
+const gold = sprite('#ffca76'), champagne = sprite('#ffdc9a'), ivory = sprite('#fff1cd');
+const ice = sprite('#cce6ff'), lilac = sprite('#c5acff');
+const bulbs = [sprite('#ff756e'), gold, champagne, sprite('#64cfff'), ivory];
+const ribbons = [gold, champagne, ivory];
+const needles = [sprite('#25886a'), sprite('#40b481'), sprite('#78e8a2')];
+const snow = Array.from({ length: 95 }, () => ({ x: Math.random(), y: Math.random(),
+  near: Math.random() < .27, phase: Math.random() * TAU, speed: .009 + Math.random() * .02, radius: .85 + Math.random() * 2.1, light: .19 + Math.random() * .49 }));
+const sparks = Array.from({ length: 720 }, () => ({ life: 0 }));
+let nextSpark = 0;
+
+function prepareParticles(count) {
+  particles.length = 0;
+  const bulbsCount = Math.round(count * .08);
+  const ribbonCount = Math.round(count * .16);
+  for (let i = 0; i < count; i++) {
+    const bulb = i < bulbsCount;
+    const ribbonIndex = i - bulbsCount;
+    const band = !bulb && ribbonIndex < ribbonCount * 3 ? Math.floor(ribbonIndex / ribbonCount) : -1;
+    const along = band >= 0 ? (ribbonIndex % ribbonCount + Math.random() * .82) / ribbonCount : Math.random() ** 1.15;
+    const treePos = spiral({}, along, band >= 0 ? band * TAU / 3 : Math.random() * TAU);
+    const radius = band >= 0 ? .987 + Math.random() * .034 : bulb ? .81 + Math.random() * .13 : .16 + Math.sqrt(Math.random()) * .83;
+    treePos.x *= radius;
+    treePos.z *= radius;
+    treePos.y += (Math.random() - .5) * (band >= 0 ? .009 : .038);
+    const direction = Math.random() * 2 - 1;
+    const angle = Math.random() * TAU;
+    const shell = Math.random() < .72 ? .91 + Math.random() * .28 : Math.random() * .94;
+    const radial = shell * Math.sqrt(1 - direction * direction);
+    const scatterPos = { x: Math.cos(angle) * radial, y: direction * shell * .86, z: Math.sin(angle) * radial * .80 };
+    particles.push({
+      treePos, scatterPos, along, band, bulb, phase: Math.random() * TAU, speed: 1.25 + Math.random() * 3.5,
+      hot: bulb ? bulbs[i % bulbs.length] : band >= 0 ? ribbons[band] : needles[i % 3],
+      cool: i % 5 === 0 ? lilac : i % 3 === 0 ? ice : i % 2 === 0 ? champagne : ivory,
+      size: (bulb ? 4.6 : band >= 0 ? 3.45 : 2.1) + Math.random() * 1.9,
+      screenX: 0, screenY: 0, depth: 0, scale: 1, light: 0
+    });
+  }
+  resetDrawOrder();
+}
+
+function resetDrawOrder() {
+  drawOrder.length = 0;
+  drawOrder.push(...particles);
+}
+
+// 极光低分辨率更新，远山与松林只在画布尺寸变化时重画。
+function prepareLandscape() {
+  aurora.width = Math.max(1, Math.round(width / 3));
+  aurora.height = Math.max(1, Math.round(height * .62 / 3));
+  glows.length = 0;
+  for (const [top, bottom] of [['#65f4c02e', '#68caef08'], ['#a28afa26', '#ad91ff0a'], ['#70d8e01c', '#79a7e505']]) {
+    const paint = auroraPaint.createLinearGradient(0, 0, 0, aurora.height);
+    paint.addColorStop(0, '#17294f00');
+    paint.addColorStop(.31, top);
+    paint.addColorStop(.55, bottom);
+    paint.addColorStop(1, '#17294f00');
+    glows.push(paint);
+  }
+  lastAurora = -Infinity;
+
+  terrain.width = Math.max(1, Math.ceil(width / 2));
+  terrain.height = Math.max(1, Math.ceil(height / 2));
+  const w = terrain.width, h = terrain.height;
+  const ridge = (x, depth) => h * (.72 + depth * .104 + .093 * Math.sin(Math.PI * x / w)
+    - .038 * Math.sin(x / w * 16 + depth * 2) - .028 * Math.sin(x / w * 33 - depth));
+  for (let layer = 0; layer < 2; layer++) {
+    terrainPaint.beginPath();
+    terrainPaint.moveTo(0, h);
+    for (let x = 0; x <= w; x += 4) terrainPaint.lineTo(x, ridge(x, layer));
+    terrainPaint.lineTo(w, ridge(w, layer));
+    terrainPaint.lineTo(w, h);
+    terrainPaint.closePath();
+    terrainPaint.fillStyle = layer ? '#060b16' : '#141e33';
+    terrainPaint.fill();
+  }
+  terrainPaint.fillStyle = '#060b16';
+  terrainPaint.beginPath();
+  for (let x = 1; x < w; x += 7.5 + 3 * Math.sin(x)) {
+    const y = ridge(x, 1) + 5, hTree = 5 + 9 * (.5 + .5 * Math.sin(x * 1.78));
+    const taper = hTree * .26;
+    terrainPaint.moveTo(x, y - hTree - 3);
+    terrainPaint.lineTo(x + taper * .6, y - hTree * .55);
+    terrainPaint.lineTo(x + taper * .35, y - hTree * .52);
+    terrainPaint.lineTo(x + taper, y);
+    terrainPaint.lineTo(x - taper, y);
+    terrainPaint.lineTo(x - taper * .35, y - hTree * .52);
+    terrainPaint.lineTo(x - taper * .6, y - hTree * .55);
+    terrainPaint.closePath();
+  }
+  terrainPaint.fill();
+  terrainPaint.save();
+  terrainPaint.translate(w * .50, h * .79);
+  terrainPaint.scale(1, .30);
+  const radius = w * .65;
+  const snowLight = terrainPaint.createRadialGradient(0, 0, 0, 0, 0, radius);
+  snowLight.addColorStop(0, '#b6daeb47');
+  snowLight.addColorStop(.48, '#79a8c32a');
+  snowLight.addColorStop(1, '#407bac00');
+  terrainPaint.fillStyle = snowLight;
+  terrainPaint.fillRect(-radius, -radius, radius * 2, radius * 2);
+  terrainPaint.restore();
+}
+
+function paintAurora() {
+  if (clock - lastAurora > (reduced.matches ? .15 : .065)) {
+    lastAurora = clock;
+    const w = aurora.width, h = aurora.height;
+    const drift = clock * (reduced.matches ? .07 : .25);
+    auroraPaint.clearRect(0, 0, w, h);
+    auroraPaint.globalCompositeOperation = 'lighter';
+    auroraPaint.filter = 'blur(2px)';
+    for (let band = 0; band < glows.length; band++) {
+      auroraPaint.beginPath();
+      for (let i = 0; i <= 30; i++) {
+        const s = i / 30;
+        const y = h * (.19 + band * .126 + .126 * Math.sin(s * 7.1 + band * 1.5 + drift)
+          + .05 * Math.sin(s * 17 + band + drift * .7));
+        if (i === 0) auroraPaint.moveTo(0, y);
+        else auroraPaint.lineTo(s * w, y);
+      }
+      for (let i = 30; i >= 0; i--) {
+        const s = i / 30;
+        const top = .19 + band * .126 + .126 * Math.sin(s * 7.1 + band * 1.5 + drift)
+          + .05 * Math.sin(s * 17 + band + drift * .7);
+        auroraPaint.lineTo(s * w, h * (top + .10 + .29 * Math.sin(s * Math.PI)));
+      }
+      auroraPaint.closePath();
+      auroraPaint.fillStyle = glows[band];
+      auroraPaint.fill();
+    }
+  }
+  ctx.drawImage(aurora, 0, 0, width, height * .62);
+  ctx.drawImage(terrain, 0, 0, width, height);
+}
+
+// 透视投影、光带和粒子按深度排序。
+let cosY, sinY, cosP, sinP, lensX, lensY;
+function project(out, x, y, z) {
+  const a = x * cosY - z * sinY, b = x * sinY + z * cosY;
+  out.depth = b * cosP - y * sinP;
+  out.scale = 3.25 / (3.25 - out.depth);
+  out.screenX = centerX + a * lensX * out.scale;
+  out.screenY = mix(centerY, height * .47, morph) - (y * cosP + b * sinP) * lensY * out.scale;
+}
+
+function dot(image, x, y, radius, alpha) {
+  if (alpha < .009 || radius <= 0 || x < -radius || x > width + radius || y < -radius || y > height + radius) return;
+  ctx.globalAlpha = Math.min(alpha, 1);
+  ctx.drawImage(image, x - radius, y - radius, radius * 2, radius * 2);
+}
+
+const cursor = {}, foot = {};
+const byDepth = (a, b) => a.depth - b.depth;
+
+function drawGround(progress) {
+  if (morph >= .995) return;
+  project(foot, 0, -.54, 0);
+  const energy = (1 - morph) * (stage === 'grow' ? .28 + .48 * progress : 1);
+  ctx.globalAlpha = energy * .32;
+  ctx.drawImage(gold, foot.screenX - lensX * .68, foot.screenY - lensY * .11, lensX * 1.36, lensY * .22);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#ffc878';
+  for (let i = 0; i < 3; i++) {
+    const phase = (clock * (reduced.matches ? .11 : .28) + i / 3) % 1;
+    groundRing(.23 + .48 * phase, energy * (1 - phase) * .25);
+  }
+  if (progress >= .92) {
+    const wave = clamp((clock - growAt - Xmas.GROW_SECONDS * .92) / 1.55);
+    groundRing(.22 + .68 * wave, (1 - morph) * Math.sin(wave * Math.PI) * .8);
+  }
+}
+
+function groundRing(radius, alpha) {
+  if (alpha < .012) return;
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  for (let i = 0; i <= 48; i++) {
+    const angle = i / 48 * TAU;
+    project(cursor, Math.cos(angle) * radius, -.54, Math.sin(angle) * radius);
+    if (i === 0) ctx.moveTo(cursor.screenX, cursor.screenY);
+    else ctx.lineTo(cursor.screenX, cursor.screenY);
+  }
+  ctx.closePath();
+  ctx.stroke();
+}
+
+function drawStar(progress) {
+  const alpha = 1 - morph;
+  if (alpha <= .009) return;
+  const lead = starHeight(progress);
+  const trailFade = clamp((1 - progress) / .08);
+  if (stage === 'grow' && !reduced.matches) {
+    for (let i = 31; i >= 1; i--) {
+      const t = lead - i * .0035;
+      if (t < 0) continue;
+      spiral(cursor, t);
+      project(cursor, cursor.x, cursor.y, cursor.z);
+      const strength = (1 - i / 32) ** 2;
+      dot(gold, cursor.screenX, cursor.screenY, (3 + strength * 11) * cursor.scale, strength * trailFade * .84);
+    }
+  }
+  spiral(cursor, lead);
+  project(cursor, cursor.x, cursor.y, cursor.z);
+  const x = cursor.screenX, y = cursor.screenY;
+  const pulse = .5 + .5 * Math.sin(clock * 2.2);
+  const glow = unit * zoom * cursor.scale * (.082 + pulse * .021);
+  dot(gold, x, y, glow * 2.2, alpha * .19);
+  dot(champagne, x, y, glow, alpha * .93);
+  const r = glow * .43;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#fff0c9';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const angle = i * TAU / 10 - Math.PI / 2;
+    const radius = r * (i % 2 ? .42 : 1);
+    const px = x + Math.cos(angle) * radius, py = y + Math.sin(angle) * radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = alpha * (.15 + pulse * .36);
+  ctx.lineWidth = .8;
+  ctx.strokeStyle = '#ffdb98';
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const angle = i * TAU / 5 - Math.PI / 2;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    const end = r * (1.62 + pulse * .57);
+    ctx.moveTo(x + dx * r * 1.18, y + dy * r * 1.18);
+    ctx.lineTo(x + dx * end, y + dy * end);
+  }
+  ctx.stroke();
+}
+
+function renderScene(progress, dt) {
+  cosY = Math.cos(yaw); sinY = Math.sin(yaw); cosP = Math.cos(pitch); sinP = Math.sin(pitch);
+  lensX = mix(unit, width * .455, morph) * zoom;
+  lensY = mix(unit, height * .43, morph) * zoom;
+  const swirl = reduced.matches ? 0 : Math.sin(Math.PI * morph) * 1.44;
+  const turnCos = Math.cos(swirl), turnSin = Math.sin(swirl);
+  const driftTime = clock * (reduced.matches ? .12 : .43);
+  const roll = clock * (reduced.matches ? .018 : .115) * morph;
+  const rollCos = Math.cos(roll), rollSin = Math.sin(roll);
+  for (const item of drawOrder) {
+    item.light = stage === 'grow' ? lighting(item.along, progress) : 1;
+    if (!item.light) continue;
+    const a = item.treePos, b = item.scatterPos;
+    const drift = Math.sin(driftTime + item.phase) * morph;
+    const x = mix(a.x, b.x, morph) + drift * .021;
+    const z = mix(a.z, b.z, morph);
+    const spunX = x * turnCos - z * turnSin;
+    const y = mix(a.y, b.y, morph) + drift * .042;
+    project(item, spunX * rollCos - y * rollSin, spunX * rollSin + y * rollCos, x * turnSin + z * turnCos);
+  }
+  drawOrder.sort(byDepth);
+  ctx.globalCompositeOperation = 'lighter';
+  drawGround(progress);
+  const unitSize = clamp(unit / 425, .78, 1.28) * Math.sqrt(zoom);
+  for (const item of drawOrder) {
+    if (!item.light) continue;
+    const beat = item.band >= 0 ? clock * 2.9 - item.along * 47 + item.band * 2.1 : clock * item.speed + item.phase;
+    const wave = .5 + .5 * Math.sin(beat);
+    const opacity = item.light * clamp(.78 + item.depth * .35, .42, 1.23)
+      * (item.bulb ? .36 + wave * .62 : item.band >= 0 ? .30 + wave * .66 : .16 + wave * .49);
+    const r = item.size * item.scale * unitSize * (.32 + .68 * item.light);
+    if (morph < .995) dot(item.hot, item.screenX, item.screenY, r, opacity * (1 - morph));
+    if (morph > .005) dot(item.cool, item.screenX, item.screenY, r, opacity * morph);
+  }
+  drawStar(progress);
+  drawSparks(dt);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+
+
+const fireworkColors = [gold, sprite('#ff929e'), sprite('#83dcff'), lilac, sprite('#99f6b2')];
+
+function paintBokeh() {
+  for (let i = 0; i < 10; i++) {
+    const x = ((i * 17 + 11) % 103) / 103 * width;
+    const y = ((i * 23 + 19) % 101) / 101 * height;
+    const light = .08 + .035 * Math.sin(clock * .66 + i * 2);
+    dot(i % 3 ? ice : gold, x, y, 13 + i % 4 * 5, light);
+  }
+}
+function paintSnow(dt, near) {
+  ctx.globalCompositeOperation = 'source-over';
+  const speed = dt * (reduced.matches ? .45 : 1) * (near ? 2.05 : 1);
+  for (const flake of snow) {
+    if (flake.near !== near) continue;
+    flake.y = (flake.y + speed * flake.speed) % 1;
+    const sway = near ? 16 : 9;
+    const x = flake.x * width + sway * Math.sin(clock * .44 + flake.phase);
+    dot(ice, x, flake.y * height, flake.radius * (near ? 1.55 : .82), flake.light);
+  }
+}
+
+function drawSparks(dt) {
+  for (const p of sparks) {
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 1 - dt * .75;
+    p.vy = p.vy * (1 - dt * .45) + dt * 67;
+    const fade = Math.max(0, p.life / p.duration) ** 1.5;
+    if (!reduced.matches) dot(p.sprite, p.x - p.vx * .033, p.y - p.vy * .033, p.radius * .8, fade * .36);
+    dot(p.sprite, p.x, p.y, p.radius, fade * .9);
+  }
+}
+
+function burst(x, y, kind = 'firework', color = Math.floor(Math.random() * fireworkColors.length)) {
+  const count = reduced.matches ? 18 : kind === 'gift' ? 132 : 92;
+  const strength = Math.min(width / 385, 1.16) * (reduced.matches ? .55 : 1);
+  for (let i = 0; i < count; i++) {
+    const p = sparks[nextSpark];
+    nextSpark = (nextSpark + 1) % sparks.length;
+    const angle = (i + Math.random()) / count * TAU;
+    const speed = (42 + Math.random() * (kind === 'gift' ? 225 : 155)) * strength;
+    p.x = x; p.y = y;
+    p.vx = Math.cos(angle) * speed; p.vy = Math.sin(angle) * speed;
+    p.duration = p.life = .55 + Math.random() * .7;
+    p.radius = 2.7 + Math.random() * 2.7;
+    p.sprite = kind === 'gift' ? (i % 5 ? gold : ivory) : i % 6 === 0 ? ivory : fireworkColors[color];
+  }
+}
+
+const pointers = new Map();
+const TAP_WINDOW = 260, TAP_DISTANCE = 8;
+let pinchDistance = 0, pendingTap = null;
+
+function pointerDistance() {
+  const active = pointers.values();
+  const a = active.next().value, b = active.next().value;
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function pointerStart(event) {
+  if (stage !== 'scene' || event.button !== 0) return;
+  event.preventDefault();
+  const { clientX: x, clientY: y, timeStamp: at, pointerId } = event;
+  sky.setPointerCapture(pointerId);
+  pointers.set(pointerId, { x, y, x0: x, y0: y, at, last: at, moved: false, multi: false });
+  yawVelocity = pitchVelocity = 0;
+  if (pointers.size > 1) {
+    for (const pointer of pointers.values()) pointer.multi = true;
+    pinchDistance = pointerDistance();
+  }
+}
+
+function pointerMove(event) {
+  const point = pointers.get(event.pointerId);
+  if (!point) return;
+  const { clientX: x, clientY: y, timeStamp: at } = event;
+  const dx = x - point.x, dy = y - point.y;
+  const elapsed = Math.max(.008, (at - point.last) / 1000);
+  point.x = x; point.y = y; point.last = at;
+  if (pointers.size > 1) {
+    const distance = pointerDistance();
+    if (pinchDistance > 0 && distance > 0) targetZoom = clamp(targetZoom * distance / pinchDistance, .6, 2.2);
+    pinchDistance = distance;
+    return;
+  }
+  if (!point.moved && Math.hypot(x - point.x0, y - point.y0) < TAP_DISTANCE) return;
+  const turn = (point.moved ? dx : x - point.x0) * .008;
+  const tilt = (point.moved ? dy : y - point.y0) * .007;
+  point.moved = true;
+  yaw += turn; pitch = clamp(pitch + tilt, -.6, .6);
+  yawVelocity = clamp(turn / elapsed, -4.8, 4.8);
+  pitchVelocity = clamp(tilt / elapsed, -3, 3);
+}
+
+function pointerEnd(event) {
+  const point = pointers.get(event.pointerId);
+  if (!point) return;
+  pointers.delete(event.pointerId);
+  pinchDistance = pointers.size > 1 ? pointerDistance() : 0;
+  if (pointers.size === 1 && point.multi) {
+    const remaining = pointers.values().next().value;
+    remaining.x0 = remaining.x; remaining.y0 = remaining.y; remaining.moved = false;
+  }
+  if (event.type !== 'pointerup' || event.timeStamp - point.last > 90) yawVelocity = pitchVelocity = 0;
+  if (!pointers.size && (point.moved || point.multi)) released = 0;
+  const { clientX: x, clientY: y, timeStamp: at } = event;
+  if (event.type !== 'pointerup' || point.moved || point.multi || at - point.at >= 250
+    || Math.hypot(x - point.x0, y - point.y0) >= TAP_DISTANCE) return;
+
+  if (pendingTap && at - pendingTap.at <= TAP_WINDOW && Math.hypot(pendingTap.x - x, pendingTap.y - y) <= 32) {
+    pendingTap = null;
+    changeShape(morphTo === TREE ? SCATTER : TREE);
+  } else {
+    if (pendingTap) acceptTap(pendingTap);
+    pendingTap = { x, y, at };
+  }
+}
+
+function clearPointers() {
+  for (const id of pointers.keys()) if (sky.hasPointerCapture(id)) sky.releasePointerCapture(id);
+  pointers.clear();
+  pendingTap = null;
+  pinchDistance = 0;
+  yawVelocity = pitchVelocity = 0;
+}
+
+
+
+/* Jingle, Bells — J. Pierpont. The Golden Book of Favorite Songs, 1923, p. 120.
+   Chorus with repeats and alternate endings. Each row is melody, bass, and quarter-note beats. */
+const refrain = [
+  [71,55,.5], [71,55,.5], [71,55,1], [71,55,.5], [71,55,.5], [71,55,1],
+  [71,55,.5], [74,55,.5], [67,55,.75], [69,55,.25], [71,55,1], [0,0,1],
+  [72,48,.5], [72,48,.5], [72,48,.75], [72,48,.25], [72,48,.5], [71,55,.5], [71,55,.5],
+  [71,55,.25], [71,55,.25]
+];
+const chorus = [
+  ...refrain, [71,57,.5], [69,57,.5], [69,57,.5], [67,57,.5], [69,50,.5,2], [74,0,1.5],
+  ...refrain, [74,50,.5], [74,50,.5], [72,50,.5], [69,50,.5], [67,55,1.5]
+];
+const QUARTER = .57;
+const effectPCM = {
+  burst:
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgIB/f39/f39/f39/f39/f39/f39/f39+fn5+fX19fXx8e3p7enp6eXp5enp6enp6" +
+    "enp6ent7e3x8fH19fX1+f3+BgIKDg4SEhoeHh4mKiouMjI6Njo+PkJGTk5SVlZiXl5iYl5mZmpmbmpmZmpmbmpubm5uanZudnJ2c" +
+    "npqdnJybmpuam5qZm5mamZmYmJmWlpaUk5CSkI2NjIyKi4eJiIeIh4qJiYiJioiKioqHiouLjYmMioqJiYmGiIWGgoGDfn16fHp7" +
+    "dXd4c3RxcnFubXBubWxqbWhmaGFkXl1cWlZWVFFRTktPR0hFRUFBQz4/PD47Ozw5OTc4NTY2ODU0ODg1Nzc5Ojs6PD1APj5ARUJB" +
+    "RkZIR0hLTk1OVVZYWFxhZWVpb3F3eH2CiImOlJicn6Skq6uws7i8u8HDxcjIz9LQ09XX2tjZ3uDf3+Ti4+Pj5ujm4+nl6eTk5uPk" +
+    "4d/i4tvY2tfW1NHNzsrEw8TCvry9uraztKyvrKako6GamJOPkIyHhIWBfXd1d3NwbG1qZmFjYl9bWllaV1NUVFNTUFFPUk1MSktN" +
+    "R0dGSUREQkNGREJDQ0FARkRGSEdHS0tKTk5TUFNTVVVVWFlcW1peX2BhZGVpZ2dtbnJscXR1dXZ5fH55fYCBgIKHhYiEiYmLi4uN" +
+    "jY6MkI2Qj5KSkZKSk5OSlZOWk5OUkpSRlZGVkJOSk5CQkY+Rj5GOjY6NjYqLi4uKh4eHiIOGhIWAgYKBgIB+f318eX56eXh6d3R1" +
+    "dXV0cnFycnFxcXBvbWtub21vbG1qa2tsbWlqa2tpaGdqamdoZmlnaGVmaWZlZWtnZWhqamZpZ2tqamttbmtvb3FxcHNzdHR1dXd4" +
+    "eXl6enl8foB/goOBhoSHhoyLioyMj42SkpSVlZeYnJubn56foKSipqWlp6amqaqqrqytq66xr7Kzs7Kzs7S2tbe1tre2uba5uLm4" +
+    "uLe5u7e4t7m1tbW2t7Oys7GwrrCvrampqqenpaaiop2en5qamZiWkZKOkYyLioqGg4KDgYB+e3x5d3V0dnNvcG1vaWpnamZiY2Ng" +
+    "XF9cXlhYWFlXVVVVVFNRU1JRT1BPUEtQT1BQTk9PUU1PUVFQUFBQU1BRVFVUUVRVVlVXWVdaVlpZXFtcXV9iXmJiY2VlaGZpaWpr" +
+    "bG5tcm1ybXVxcnR3d3d3eHt9eXt+fX59f4SDgIGDg4ODhoSHhoOHhIiHhomIioiIh42IiouJiomJi4uNiIqKi4qJio2OioyLi4yL" +
+    "jYuOi4mJiY2HiomLiYaHiImFhoiHhoOFhoeDhoWFg4GFhYGBgoSAgIGBf35/gYGAfn5/gH6AgX+BfYJ/goCAf4GCfoB/g4B/gIKA" +
+    "f4OBgYCBgoGFgYOFhIKChIWEhYSIhYWDh4eIiIeKh4aIiIuKioqKiImLi42JiomLiYyMjYmMjI2KjY+Qi42OjI+NjpCRjY+OkZCO" +
+    "jpGSj42PkJCNjZKOjouNko2Oi4+MioyNj4uLiIuMiYmJjIaGhYeIhYWDhoKCg4OEgH99gYB9fnuBe3l6fn15eXl7d3V4eHdzdHdz" +
+    "cm91cnNxcHNwbm9ycW9wb29vb3BwcmxwbnBtb3FvbmxxbW1sb3Fsbm1tbm1wbXJwb25wc3BxcXRycnNzeHZ0dHZ3dHd3eXZ2eHl5" +
+    "eXt5e3l5e3t8fH19fn18f39+f4GBf4CAg4GEgoKDhIOEhoWFhYSHh4eGiImGh4eKiImHiIqKiIeLioiJiIyHiYiLjIiJiIuHiYqK" +
+    "iYeKhoeGiYuGiIaIhYSGhYiGhoSGhIKDhoWDgoOAhICDgIOBf4CBhH9/f4CAfX9+gX19fn9/fH5+fnx7fX59e3x8fXt5fX18enl9" +
+    "e3t5fXt8eXt8e3t7fH17enp9fH57fHt8e319fX98fHt+fn1+gH19e39+f3+Bfn9+f4CBgoGCgIGAhIOEgoWFhIWFhoaEh4WHhoeF" +
+    "iImIh4aKiYiIiYuIiYeLi4qKiouKiYmLjImKiYuJiYmKjIiIiIqHiIeIiIWFhoaIhYaFhoOFhISDg4WCg4KDgoCCgYB/gIB+f31+" +
+    "fH1+en16fXp8enx7enp6ent6e3l6d3p5enp4eXd6dnh5eHl2eHd3d3Z5d3h1d3d4eHV6eHh2eHl4eXd5eXh5eHp6enh5enl7eHx6" +
+    "ent5fnt9e317fH1+f319f35/fYB/gH9+gICBf4KAgn6AgIKBgYGBgICAgoOBgYODgYGCg4ODgoOEg4KDgoWChIKEg4ODg4SCg4SE" +
+    "g4KFgoSBg4ODhIKEg4OAg4OCg4KFgYGCg4OCg4KCgoCCgYSAgX+AgYCBgoGBfoB/gYCAgH+AfX9+gIB+fn1/fH5/fX98fn1+fn1/" +
+    "fX57fn5+f35/fH19fn9+f35/fn1/f4F9gH+AgH5/f4KAgH+AgX9/gICBfoCAg4CAgIKBf4GDhICAgoOCgoCEgYGBgoSEgoGDg4OC" +
+    "goSGhIGDg4WChIaFhYGCgIaEg4aDgYKCg4SDhYODgoGDhYKFhIOBfoOChYKEgYCBf4SBg4CCgYCCgYKAgYKBgYGDgIB+gIN/gYCB" +
+    "fn+AfoJ/gH+Afn5+f4B/fX9+fn2AfX59fn17fX1/f31+fHx7fX9+fXx9fXt9fn99fnx9e31/f317fn19fn6AfX18f4B8fn9/fX5+" +
+    "f35/fn2AfX5/gIB/gIB/gH+CgYJ/fn+BgoCDgoF/gIGBg4GBgYCBf4KBhICBgYGDgYKDg4GCgoKCg4SDgoKCg4KDgoGDgYKCgoOB" +
+    "goGDgIGAg4OBgIGBgoCCgIKAgYCAgoGBgIKAf4GAgX+CgH5/foB/gIB/gH1/f4F/gH5/f36AfoB/f39/f39+f39/f35+f399f35+" +
+    "fX9+fn99foB/fn6Af398gH9/gH6BfH99gIB/gH5/f32AgIJ+gHyAf32Cf4J8gX2CgH+AgYGAf4KAhIGCgIGDgYOBgoKCgIOBgoOD" +
+    "gYKCgoCDgoWCgIOChICDhIODgYKEhIKDg4ODgYODhIOAhIGDgoKChIKAgYGCgoKCgIKAgYKCgYGCgYGBgYGBgYCCf4CAgYF/gX+A" +
+    "f3+AgIF+f35/fn+BgH5+f39/gH5/gIB9foB/gH2Af31/fn9/fn9/foB/fX9+gH9/f35/fX5/fn+Afn98f4B+gIB/gX19fn+Af4KA" +
+    "f31+f4CAgIB/f36Af4GDf4CAfYCAgIKCgIF+f4CAg4GBg31+foKDgX+Af35/gIOBgX9+gYCCgoCCfn6AhIODf3+AfoKAg4KAf39/" +
+    "gICCgH9+fn2BgYCCfn99gH+AgoGBfn2AgIGBgn9/f32Cf4KBgX5/fn+Cf4OBfX9+gICDgYCBfX9+g36Cf36AfoCBgYCAf36Af4CA" +
+    "gIF/gH2BgIGBf4CAgICBgYGBf4CAgIB+hICBf39+gYCBgH6BfYCAgIGBf4B/gX2CgYB/gX6CgH6Bf4F/gYOBf39+gX+BgYB/gH+A" +
+    "gH+Dgn+AfYF/gIGCgYB+gIF/gYKCgH5/gICBgIKAf3+AgIGAgX6Bf3+AgoGAgH+AgICBgIKAf4CAgoCBgIKAgH6AgoCAgYOBfoCB" +
+    "g4GBgYGAf4SAgYCBgYCBgoKBgIGBgYGDgoKBf4OAgYCBhH9+gICCgIGAf32AgIGCgIB+gH6Cgn+AgICAgIGAgX+Af4GAgYCAgH5/" +
+    "gICBf4CAgH+AgIGBgH5/gIB+gYGBfX99f4B+gYCAf36Af4F+gH6Af36Af4B/f3+BgH6AgIKAfoGBgH+Agn+BfoGBg4CBgIGBf4CB" +
+    "gYF/gn+Cf4CBgoCAgYCBg3+Bf4GAgYGCgoCAf4KAgIGCgn5/gYCCf4J/gX9+goGBf4CAgIGAgICBgH9/gYKAgX+Cf4B/gYJ/gIB/" +
+    "gH2DgIF9fn9/gICCf4B8fn+AgH6Dfn1+fYJ/gIB+gXt/f4CBgX5/e36AgIGBf35/fn6AgH9/fn9+gH9/gIB/fn+AgIF/gn9/gICA" +
+    "gIF+gX+Af4CCgIB/f4B/gYCBgH+AgIJ/g4CCgIB/gIKBgX+CgIB/gYGCf4B+g4CBgIGAf4GBg4CAgYCCgYKCgYGAgYGCgoKCf4CA" +
+    "g4KCgn+BfoKBgoGAgX+Bf4OCgoF+f36BgoGDgIJ+gH+ChICBf4J/gIGChIGAfn+BgIOAgn6AgIGCgIN/gH+BgoGCfoF/gYGBg4GB" +
+    "foCBgYKBg39/foCBgYCAgYF/fn+CgICAgX9/gIGCgX+AgYGAf4GBgH+AgICAf4CAgoCAgICAfoCBgYCAgH+Af3+AgYB9gIF/f4CC" +
+    "gH5/gIF/gH+CgIB/gYGBf4CCgX+Af4OBgYCCgX+AgIOBgIB/gn+CgIJ/gH+BgYGBgoCBf4GBgoCBgoGAgYGCgYCBgYGAgYGCgIGA" +
+    "gYCAgYGBgX+Af4KAgYGBgX+BgIOAgoGBgn+CgIOCgYGBgX+BgIKCgIF/gn+BgIOBgIB/gX+DgYGBgIGAgYKBgYCBgIGAgoGBf4B/" +
+    "f4GCgoF/f4CBgICCgoB9f4CAgICAgH9+f3+BgH+AgH9/f4B/gX5/f4B/f4B/f32Af4B/f39/f39/gX+AfoB/f3+AgH9/fYB/gH+A" +
+    "gIB+f3+Af4CAgH9/gH+AgIF/gH6AgICBgIB/gIB/gYCBf39/gIF/gX+Af3+AgIF/gH+Af4CBgYGAgIB/gICCgIF/gYCAgYGBgYCB" +
+    "gIGAgICBgH+AgIGAgIGAgX6BgIKAgIB/gYCAgYCCf3+BgYGAgYCCf4GAgIB/gX+AgYGAf4CAgH9/gICAgIGAgYCAgYCAf4CAgIF/" +
+    "gICAgH5/gIF/gYCBf36Af4KBf3+Af4CBgIJ/f4B+gX+Agn9/f4CAgX+Af4B/f4GAgYB/gn+AgH6BgYCAgH+BgICBf4B+gICAgICB" +
+    "f35/gICAgH6AgH+AgIF/gH+AgYGBgICBgICAgYGBfn+Bf4GAgYCAf3+BgYCBgICAfoCCgIGAf4B/gH+CgIB/gH9/gICCgH6AgIGA" +
+    "gIGBgH5/f4KAgICAgH6AgIKBfoCAgX9/goCBf4B/gX6AgYGBf3+AgIGAgYGAgH+BgIF/gn+Af3+BgIGAgIJ/gICCgIB/gIF+gICB" +
+    "f3+AgYCAgIGBgH+BgoF/gIGAgH+BgIF+gIGBf4CAgYCAgIGAgH+AgIB/gIGAgICAgYB/f4GBgH+BgX+Af4GCgICAgYB/gIGCf4B/" +
+    "gX9/gYGCf4CAgYGAgYKBgH+AgIKAgYCBgH+BgIGBgICAgX+AgYGAf4F/gX+AgYCAf4CAgICAgICAf4CBgIGAgICBgIGBgYB/gYB/" +
+    "gICBgH9/gYGAf4CBgH+AgYGAgICBgH6AgYGAgICAgH+AgIB/f4GAgX6AgH9/f4GBgH9/gICAf4GBgICAgYB/f4CAgYB/gX9/f4CB" +
+    "gYCAgICAf4CBgH+AgYB/f4CBgIB/gIB/gICBgIB/gX+Af4CAgX5/gICAgICAf39/gIGAgICAf39/gYGAf3+AgICAgYCAf4CAgX+A" +
+    "gICAf3+AgYCAgICAgH+AgYCBgICAf4GBgYCBgICAgYGBgX+AgICAgYCBf4CBgYCAgIGAf3+BgoB/gICAgICBgYB/f4GBf4CBgIB/" +
+    "f4CCgYCAgIB/f4CBgH9/f4CBf4CAgX+Af4GAgYB/gX6AgICBgH+Af4CBgICAgICAgICAgX+AgICAgICAgX+AgICAgICAgICAgICB" +
+    "gIGAgH+BgYGBgYCAgICBgIKCgICAf4GAgYGAgICAgICBgH+AgYCBgIGBgICAgIGAgYCBf4GAgYCAgYCAf4GAgICAgYCAf4GBgIGA" +
+    "gICAgYCBgICAf4CAgYCAgIGBgICBgICAgICBgICAgYCAgYCBgICAgIB/gICBgICAf4B/gICBgH+AgICAgIGAgX+BgIB/gIGAgYGA" +
+    "gYCBgICAgYGAgYCAgICAgYGBgICAf4GAgYGBgIB/gYGBgYCBgICAgIKAgH+AgYB/gIGAgICBgYB/gIGBgH+BgYGAf4GAgYCBgYB/" +
+    "f4CBgICAgH9/f4GBgIB/gICAgYGBf4B/gICAgICAf3+Af4B/gX+Af4CAf4CAgYB/gICBgICAgIB/gIGBgH+AgIB/gICBgICAf4CA" +
+    "gIGBgX9/gIGBgIB/gYCAgIGBgH9/gIGAgICBgH9/gIKBgH+AgICAgIGBgH+AgYCAgIGBgH+AgYCBgIGAgICBgYCBgIB/gIGAgICB" +
+    "gH+AgIKAgH+BgICAgYGBgH+AgICBgIGAgH9/gYGBgICAf3+AgYGBgICAgH+AgIGAgH9/gICBgIB/gH9/gYGBgH9/f4F/gYCBf39/" +
+    "gIGAgH+Af3+AgYKBgIB/gX+BgIGAf4CAgICAgIGAgH+AgYB/gICAf4CAgYCAf4CAgICAgICAf4CAgIB/gICAgICAgYCAgICAgICA" +
+    "gIF/gICAgICBgIB/gYCBf4GBgX9/gIGAgICBf39/gYCBgICAgH+AgIF/gX+AgICAgYGAgIGBgH+AgYGAgICAf3+BgYF/gICBgICA" +
+    "gICAgICBgX+Af4CAgYF/gX9/gICBf4GAgX+AgIGBf4GAgH9/gYCCf4CAf4CAgoCAf4CAf4GBgYB/gX+BfoKBgH9/gYGBgICBgH9/" +
+    "gYGAgICAf4B+gYGBgH9/f3+AgIKAgH+AgICAgIF/gH6BgYCAgICAf4GAgn+Af4CAf4CAgoCAf4CBf4F/gYF/gX+Cf4CAgIF+gH+C" +
+    "gICAf4F/gYCBgH+Bf4GAgYGAgX+Af4GBgYGAgH+Af4GBgIB/gH+BgICAf4B/gICAgn+AfoGAgIB/gX+AgIGBf4B/goCAf4CBgIB/" +
+    "gn+AgX+Bf4F/gICAgYCAf4CBf4GAgn+Af4GBgIGAgX9/gn+Bf4GAgYCAf3+BgYKAf4B+gX+CgIB/f4GAgX+AgX+AfoKAgH+BgICA" +
+    "f4KCgH9/gYCAgIKAgH9/gYCAf4CAgIB/gYGAgH+Af4GAgICAf35/gYCAf4B/gH9/goCBf4GAgIB/gYCAf4CBgICAgYCAgICAf4GA" +
+    "gICAgX+Af4GBgH+AgYB/f4GBgIB/goCAgIGCgIB/gX+Af4CBf39/gIGAgICAgICAgICBgICAgICAgYCAgICAgICBgX9/gICAf4GB" +
+    "gH+AgIGAgICAgYB/gIGAgH+AgIGAgICBgH+AgIGAgICBgX9/gIGBgIB/gYCAgIGAgIF/gICBgH+AgIGAf4GAgH+AgIKAf3+BgH9/" +
+    "gIGBf4CAgYCAf4GBf3+AgYGAgICBgIB/gYGAgH+AgICAgIF/gH+AgICAf4GAgICAgICBf4CAgIB/gIGAgH+BgICAgICAgICAgICB" +
+    "gICAgYCAf4GAgICAgYCAf4CBgICAgIB/gICCgIB/gIGAgH+AgYCAgIGAgH+BgYCAf4GAf3+BgX+Af4GAgICAgYCAgIGAgICAgYCA" +
+    "f4CBgIGAgICAgICBgICBf4CAf3+BgYGBf3+AgICBgX+Bf4B/gIGBgX+AgH+AgICAgH+AgICBgIB+gX+BgICBf4B/gIGAgH+BgICA" +
+    "gIGAgH6AgIGAgIGBgH+AgYCBf4CAgH+AgYCAf4CAgYCAgYCAf4CAgYB/gH+AgICBgICAgH+AgIGAgICAgICAgIGAgICBgICBgICA" +
+    "gX+AgICAgICAgICAgYCAf4CBgIB/gYCAf4CBgIB/gICAgH+BgIB/gYCAgH+BgICAgICAgICBgH+AgIGAgICAgX+AgICAgICAgICA" +
+    "gICBf4GAgYF/gICBgYCAgIB/gICBgICAgIF/gICBgICBgIB/gICBgICAf4B/gYCBgH+Af4GAgIF/gH+BgIGAgICAgICBgICAgIGA" +
+    "gICBgH+AgIGAgICBgH+AgIGAgICBgYB/gIGBf4B/gn9/gYCCgH+BgYF/gICAf4CBgYF+gH+BgICBgIF/f4CBgYCBgIF/gIGBgn+A" +
+    "f4GAf4GAgX9/f4CAgICAgH9/gICBgIF/gICAgICBgICAf4CBgYGBf4B/f4GAgn+AgH+BgICBgX9/f4GAgIGAgYB/gIGAgICBgYB/" +
+    "gICAf4CBgYB/f4CBgICAgIGAf3+BgIGAgICAgICAgYCAgX+AgICBgIF/gH+AgICBgIB/gYGAgICBgIB/gYGAgX+BgICAgIGAgH+A" +
+    "gICAf4CAgIB/gICAgIB/gIB/gYCBf3+AgICAgICAgH+Af4F/gIGAgH+AgICAgIB/gH+BgIGBf4CAgICAgICAgIB/gYCAgICBgH9/" +
+    "gIGAgICAf4F/gIGAgH+AgICAgICAgH+AgICAgICAgH+AgICAgICAgICAgICAf4CAgICAgX+Af4CBgIB/gICAgICAgICAgICAgICB" +
+    "gICAgICAgICBgICAgICAgICBgICAgIGAgICAf4CAgYCAgICAgH+BgICAgICAgICAgICAgICAgICAgYCAgIGBgICAgICAgIGBgICA" +
+    "gYCAgIGAf4CAgICAgICAgICAgICBgICAgIGAgIGAgYCAgICBgICAgIB/gICBgICAgIB/gIGBgH+AgYCAgIGAgH+AgIGAgICAgH+A" +
+    "gYCAgICAgH+AgIGAgH+AgICAgIGAgICAgICAgIB/gICAgYCBf3+AgYCAgICAgH+AgIGAgICAgICAgICAgICAgICBgIB/gICBgICA" +
+    "gICAgICBgICAgIB/gICAgICAgICAgICAgICAgICAgYGAgH+AgICAgIF/gICAgICAgICAgICBgICAgICAgIGAgH+AgICAgICAgICA" +
+    "gICBgIGAgIB/gICAgICAgH+AgYCBf4CAgICAgYGAgH+AgICAgYCAf4CAgICAgIB/f4CAgICBgIB/gICAgICBgIB/gICAgICBgICA" +
+    "gIGAgICAgIB/gIGAgH+AgH+AgIGAgH+AgICAgICAf4CAgYCAgIF/gH+AgICAgICAgIGAgYCAgICAgICAgH+AgICAgICAgH+AgICA" +
+    "gICAgH+AgIGAgICAgH+BgIGAgICAgICAgICAgICAgICAgH+Af4CAgICAgH+Af4CAgIF/gICAgICBgIB/gICAgICBgICAgIGAgICA" +
+    "gICAgIGAgICAgICAgIGAgICAgICBgICAgIB/gYGBgH+Af4CAgYCAgH+AgICAgIF/gICAgIGBgIB/gICAgIGBgIB/gICAgYGBf3+A" +
+    "gICAgICAf3+AgICAgICAgH+AgIGAgICAgICAgYCAgICAgICAgYCAf4CAgYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gIGAf3+AgYCAgICAgICBgYCAgICAgICBgYCAgICAgICAgH+AgIGAgICAgH+AgIGAgICAgICAgIGAgICAgH+AgYGAf4CAgICAgYCA" +
+    "f4CBgICAgICAf4CBgICAgICAgICBgICAgICAgIGAgICAgICAgICAf4CAgICAgICAgICAgIGAf4CAgICAgIGAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICBgIB/gICAgICAgICAgIGAgICAgICAgIGAgICAgICAgYCAgICAgICAgYCAgICAgICB" +
+    "gIF/gICBgICAgIGAgICBgYCAgICAgIGAgYCAgICAgICBgX+AgICAgICAgICAgICAgICAgICAgYCBgICAgICAgICAgICAgICAgIGA" +
+    "gICAgICAgIB/gIGAgYCAgICAgIGAgICAgICAgIGAgH+AgYCBgICAf4B/gYCAf4CAgIGAgYCAf4CAgICAgYCAgH+BgIGAgICAgICA" +
+    "gICAf4CAgICAgYCAf4CAgICAgYCAf4CAgICAgIB/gYCBgICAf4CAgYCAgICAf4CAgICAgH+BgIB/gYCAgH+AgICAgICAgICAgICA" +
+    "gICAgICAgYCAf4CAgICAgICAgICAgICAgICAgICAgYCAgICAgICAgIB/gICAgICAgICAgICBgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICBgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAf4CAgICAgICAgICAgIGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgH+AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIB/gICAgICAgICAgICBgICAgICAgIGAgICAgICAgIGAgICA" +
+    "gICAgIGAgICAgYCAgICAgICAgICAgICAgICAgIB/gH+AgICAgICAgICBgICAgIB/gICAgH+AgICAgICAgH+AgIGAgICAgICBgYCA" +
+    "gICAgICBgICAgICAgICAgICAgICAgICAgICAgICAgICAgH+AgIGAgICAgICAgICAgICAgYCAgICAgICAgYCAgICAgICAgYCAgICA" +
+    "gICAgICAgICAgICAgH+AgYCAgICAgICAgYCAgICAgICAgH+AgICBgIB/gICAgICAf4CAgIGBgICAgICAgIGAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICBgICAgICAgICAgICAgICAgH+AgICAgICAgH+AgICAgICAgICAgYCAgICAgICAgYCAgICAgIGBgICA" +
+    "gICAgIGAgIB/gICBgYCAf4CAgICBgICAf4CAgYGAgICAgICAgIGAgICAgICAgIGAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgIB/gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGAgICAgICAgIGAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgH+AgYCAf4CAgICAgICAf4CAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICBgICAgICAgICBgICAgIGAgICBgICAgIGAgICAgH+AgYCAgICAgICAgYCAgICAgICAgYCAgICAgICAgICAgICBgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgIB/gICAgICAgICAgICAgICAgICAgIGAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgIB/gICAgICAgICAgIGAgICAgICAgIGAgICAgICAgICAgICAgYCAgICAgICAgYCAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGAgICA" +
+    "gICAgICAgICAgICAgIGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGAgICAgH+AgIGAgICAgH+AgIGAgICAgH+AgIF/gICAgICBgIB/" +
+    "gICAgICAgIB/gICAgICAgICAgYCAgICAgICAgICAgICAgICAgICAf4CAgICAgIGAgICAgICAgICAgICBgIB/gICAgICBgIB/gICA" +
+    "gICBf4CAgYGAgICBf4CAgYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgH+BgICAgIGAgICAgICAgICAgICBgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgYCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIB/gICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA",
+  gather:
+    "gICAgIGBgYGBgYGBgYGBgYKCgoKCgoKCgoKDg4ODg4OEhISEhIWFhYaGhoaHh4eHiIiIiIiIiYmJiIiIiIiHh4eGhoaGhoaGhoWG" +
+    "hoaGhoeHh4iIiYqKiouMjI2NjY2Ojo+Pj4+Pjo6Pj46Ojo6NjY2NjIuLi4uLi4uLi4uLi42NjY2NjY2Oj4+Qj4+QkJCRkZGRkZGR" +
+    "kZGRkZGRkZGRkZGRkZGRkZCPjo+Ojo6NjY2NjY2NjY2MjY2NjY2NjY6PkJCQkJCRkZGSk5OTk5OTk5KSkpKTkZKSkpKSkZGRkY+O" +
+    "jo6Ojo6NjY2NjY2NjY2NjY2NjY2NjY2NjY2Ojo6Ojo6Pj5CQkJCRkZGRkZKSkpKTk5OSkpOTk5OTk5KSkZGRkI+Ojo6Ojo2NjY2N" +
+    "jY2NjY6Ojo6Oj5GRkZGRkpKSkpKTk5KSkpKSkZKSkpGQkI+Pjo6NjY2NjIyMjIyMjIyNjY2Ojo6PkJCQkJGSkpKTk5SUk5OUlJSU" +
+    "lJSTk5OTk5OSkpKRkZCQkI+Ojo2NjY2NjYyMjIyMjIyNjY2Njo6Oj5CQkJGSkpKTk5OUlJWUlJSUlJOTk5OSkpGRkJCQj46Ojo2O" +
+    "jo6Ojo6Ojo6Oj4+QkZGRkpKTk5OTk5OUlJSTk5SUlJSUk5OTk5OTk5KTkpKSkpGRkZKSk5KSk5OSkpKTkpKTk5OSk5OTk5OTk5OT" +
+    "k5OTk5OTkpKSkpKSkpGSkpGRkZGQkJCQkI+Ojo+QkJCPjo6Pj4+Qj4+Pjo6OkJCQkJGRkZKSk5OTk5OUlJSUk5OTk5OTlJOTk5KS" +
+    "kpKSkpKRkZGRkJCQkJCQjo6OjY2NjY2NjY2NjY2Njo2NjY6Oj5CQkJCQkJGRkZGRkpKSkpKSkpKSkZGRkZGRkZGQkJCQkJCQkI+P" +
+    "j5CQkJCQkZCQkJGRkZGRkZGRkJCQkJCRj46Ojo6OjY2NjYyNjY2NjIyMjIyMjIyNjY2Ojo6Pj4+Pjo+QkJCQkJCQkJCQjo6Pj4+P" +
+    "kJCQkJCQkJCQkZKSkpKSkpKSkpOTkpKTk5KSkpKSkpGRkZCQkI+Ojo6OjY2NjY2NjY2NjY2Njo6Ojo6Qj4+Qj5CQkJCQkJCRkZCQ" +
+    "kJCQj4+Ojo6OjY2NjY2NjIyMjY2NjY2NjY2NjY6Oj5CPkJCQkZGRkZKSkZGRkpGRkZKSkpGQkJCQkJCPjo6Njo2NjY2NjY2NjY2N" +
+    "jY2Ojo6Ojo6Ojo6Pjo6Ojo2NjY2MjIuMjIuLi4uLiouLioqKi4qLi4uMjIyNjY6OkJCQkZKSkpKSkpOSkpOSkpOSkpKSkpGSkpGR" +
+    "kZGQkJCQkZGQkJCRkZGRkpKRkpGRkpKSkZCQkJCQj46Ojo2MjIyMjIuKioqLioqKi4uLi4yMjI2NjY2Ojo6Ojo2Njo6Ojo6PkJCQ" +
+    "kI+Oj5CQj4+QkJCQkJGRkZGRkpKSkpKTk5OTk5OTkpOTk5OTkpKTk5OTkpKSkpGRkZGRkZGQkJCQj5CPjo6Pjo6PkJCQkJCQkJGR" +
+    "kZGRkZGRkZGRkJGRkZCRkJCQkI+Ojo6OjY2OjY2Ojo6Pj4+QkJCRkpGSkpGSkpKSkpKSkpKSkpKRkZGQkJCQj4+Pj4+PjpCQkJCR" +
+    "kZGRkpKRkpKSk5OUk5OUlJSTk5OSkpGRkZCQkI+Ojo6OjY2NjY6Ojo6Ojo+QkJGQkJGRkpKSk5OTk5OTk5OSkpKRkpKRkZGRkZGQ" +
+    "kJCQj46Ojo6Ojo6Pj5CQkZGSkpKSk5SWlZSUlZaWlZSUlJSUlJOTkZGQkI+Pjo6NjY2MjI2MjIyMjIyNjY2NjY2Ojo6Ojo+QkJGR" +
+    "kJCRkZGQkZGRkJGRkZCRkJCRkZCQkJCQkJGQkJCQkJCQkZCRkJGRkpGSkpKSk5OSk5KTk5OUlJSTk5KTk5KSkZGRkZCQkI+Ojo2N" +
+    "jY2NjYyMjIyMjY6OjpCQkpKSk5SUlpaWlpaWlpeXl5aWlpWVlJSUk5OSkpGRkZCQkJCQj5CQkJCQkJCQkJCQkJCQkJCQj4+Qj46O" +
+    "jo6Ojo6Ojo6Njo6Njo2Njo2Ojo2NjY2Ojo2Ojo6PkJCQkZGSk5SVlZaXmJiZmZqam5ycnJycnJqamJiXlpSUkpGQkI+Ojo2OjIyN" +
+    "jY2Oj5CQkZKSkpOTk5OUlJSTk5OSkpOSkZCQj46OjY2NjIyNjY2Ojo6OkJCRkpOTlJaWl5iYmZmZmpmZmZmZmJiXl5eWlJSTk5GQ" +
+    "kI+OjY2MjIyMjIyNjY2Ojo+QkZKSk5OUlJWWlpeYmJeYl5iYmJeYmJeXl5aVlJSTk5ORkpGQj5CPjo6Ojo6Ojo6PkJGSk5OUlJaX" +
+    "mJiZmZmZmZmYmJiXlpWTk5GQj46NjIuKiomJiIiIiYqKi4uMjY6QkZKSk5OUlZaWlpeXl5iXl5eXlpaWlZWVk5SUk5OTk5OTkpKS" +
+    "kpKSkpGRkZCQj46OjY2NjYyNjIuMi4yMjIyNjY6Njo6Ojo6PkJCQkJCQkZGRkZGRkpKSk5OTk5STlJOUlJSUk5OTlJSTk5KSk5KS" +
+    "kpKRkpKRkZKSkpKTkpOTk5SUlJSVlZWUlJSTkpKSkZCPjo6MjIyKiomIiIiIiImKi4uMjI6Oj5GRkpOUlpaWlpaWl5eXl5eXlpaW" +
+    "lpaVlJSTlJSTk5OTk5OTk5KSkpKSkpKSkZCQkJCOj42NjY2NjYyNjI2NjY2Oj5CQkJGRkZKTk5SUk5SUlJSTlJOTlJOUk5OTkpKS" +
+    "kpOSkpOSk5STk5OTk5OUlJOTkpKSkpGRkJCPjo2NjY2NjY2NjY6Ojo+Pj4+QkJGRkZKSkpKRkZCRkI+Qjo+OjYyMjY2NjY2Ojo6Q" +
+    "kJGRkpKTk5SUlJWUlJOUlJOTkpKSkZGQkJGQkJCQkZGRkZCRkpKSkpKRkZKSkZCRkJCQkI+Ojo6NjY2Ojo6Pjo+QkZGRkpKTk5OU" +
+    "lJSTk5OTk5OSkZKRkJCQj4+Ojo2NjY2MjIuLi4uMjIuMi42NjY6Pj4+QkJGSk5OUk5OUlJSVlJSTk5OSk5KSkZCQkJCPjo6Ojo6O" +
+    "kI+Ojo6OjpCQj5CQkZGSkpKSkpKTk5OUlJSUlJWUlZWUlJOTk5OTk5KSkpGRkJCQkJCQkJCQkJCQkJCQkJCQkI6Ojo+QkJCPkI+Q" +
+    "kJCRkJGRkpOTk5OUlJaVlpaWlpaVk5OSkJCOjYyKiYiIh4aGhoeIiImKjI6PkZOUlpeZmZycnJqamZiYlpWTkZCPjYyLiYiIiIeH" +
+    "iImKiouMjY6Pj5CQkZGRkZGQkI+Ojo6NjY2NjY2NjY2Ojo6QkZKSkpKTk5OTk5KTkZGQkI+Pjo6NjY6Ojo6OkJCQkpOTlJWUlZaW" +
+    "lpaVlJOSkZCPjYyMioqKiYiIiIiKioqKi4uLjIyNjY2Njo6OkJCPj5CQkZGRkpKSk5OTlJSVlpWVlZSUlJOSkZCPj4+Ojo2Njo6O" +
+    "j5CQkJCRkZKTk5SUlZWVlZSTk5KQkJCOjYyLioqKiYmKioqKjI2Oj5GSk5OVlJOUk5STkpKSkZCQj46Ojo6Pj5CQkZOTlZWXl5eY" +
+    "mJiYl5aVlZOTkZCPjo2NjY2NjI2Ojo+QkZGRkpOUlZWUlJOTk5ORkI+OjIuKiYiHhoaHh4iHiImJi4uNjo+QkZGRk5OTk5OTlJST" +
+    "k5OTk5OTlJSUk5OTk5OTkpKQj46NjIyLiomHhoaHh4aGhoeIioqMjY+QkZOUlpaWlpeYl5aWlZSTkZCQjo2Mi4mJiImJiIqKi4yN" +
+    "jpCQkJGSkpKSkpGSkZCQkI+Pjo2NjY2MjYyLjIyNjY2NjYyNjI2Mi4uLioqKioqKioqKiouMjI2Ojo+QkZGRkZGRkZCQj42NjIyK" +
+    "iomIiIiIiYqLjI2PkJKUlZaXmJiYmJiXlpWTkY+OjYqJh4WFhYSEhYWHiImKjI2PkZGTlJSUlJSTk5GQjo6Ni4qJiIiIh4eHiYmK" +
+    "jY6PkJGTlZaXl5eYmJeXlpSTkpCOjYyJiIaEhISEhYWHh4iKi42PkJGSk5OTlJSTk5KRkY+PjYyLiomIiIeHhoaGh4iIiYmKi4uN" +
+    "jY6Ojo6Ojo+Ojo6Ojo6Ojo6Ojo6Ojo+Pj4+Oj46Oj46NjYyMjIyMjIyLi4yNjY2Njo+QkZKTk5OUk5OUk5OTkpGRkJCPjo2NjYuL" +
+    "i4uLiouKi4uMjI2Njo2Ojo6PkJCQkJCQkJCQkJCQkZCRkJCRkZGRkJCQkJCRkI+Pj46NjY2MjY2MjIyNjY2NjY6Oj5CRkZGRkZGT" +
+    "kpGRkZCQkJCPjo6Njo6Ojo6Pjo+PkJCQkJCQkJGRkJCQkJCQkJCQkJCPj5CQkI+Pj46Pjo+Qj5CQj4+QkJKSkpKSk5OUlJOSkpGR" +
+    "kZCQkI+QkJKTk5SVlpaZmZqampiYl5aVk5GOjYqIiIeGhISEhIWGh4mLi42QkpOWmJmam52cnJycnJqZl5aUkpCPjY2LiomIiYqK" +
+    "iouMjY6Qk5SUlZaXlpaXl5STkpGPjo2Mi4qJiImKioqLiouNjo+QkZCQkZKTk5KTlJOVlpaXlpaWlpWVkpKRj42NjIyLioqKioqL" +
+    "jI2Pj5CSk5WWl5iZmZiZmJeWk5KQjo2LiIeFg4KCgoOEg4SFh4mLjY+QkpSWlpmZmZqZmpqZmJiWlJORkI+OjIqJiIeHh4eIiIiK" +
+    "i4yMjY+QkZOUlpaYmZmZmpqamZmYlpaVk5GPjoyLioqJiYiJioqLjI6PkJKSlJSUlJaWlZSUk5OSkZCPjo2MjIuLi4yNjY6PkJGS" +
+    "k5WVlZWWlZSTk5CQjo2Mi4qJiYiIiYmKioqMjI2OkZKTk5SVlZaWlpWUk5KRj42Ni4qKioiIiImKiouNjo+QkZKTlpeXmJiXl5aW" +
+    "lZOSkI2MiomHhoWFhISGhoeJioyNkJGTlZaXl5eYmJaVlJKRj46NjIqJiIeHh4aGh4eHiYqLjI2OkJGTlJaXmJiYmJmYl5eWlZOR" +
+    "kI2OjIqKiYiJiYqKjYuLjY2PkJGQkpKTkpKSkZGQkJCOjY2NjIyMi4uMi4uMjIuLjI2MjI2Oj5CSk5OUlZaYmJeXl5eWlpWUk5GQ" +
+    "jo2LiomIiImKiouMjo+QkpOUlZaWlpaWlZWTkZCQkI+Qj5CRkpOUk5WXlpeXmJaWlZSTk5GSkI+OjYuMioqKiYmKi4yNjpCSk5SW" +
+    "l5mZmZqZmZmZmJiXlZaVlZOTk5KQkI6OjY2NjIyLjIyNjY6Pj5CSkpWVlZaVlZSUk5GPjo6Ojo2Oj4+Qk5SUlJWXl5aWlpWTk5GP" +
+    "j42PjY2MjY2NjY6Pjo2OkJCSkpOUlZeZmJmZmZeWlJGQjYqJh4WDhIKDhIWGh4qMj5KVl5qbnZ+fn5+fnJqYlpORj4yLh4aEhYWF" +
+    "h4eKi42Qk5WWmZqcnJycmZmWk5CMiYaEg4OCgoKFh4qNj5KUlpeYmJiYl5aVlZOSkI+NjYuKioqJiIeHiIeIiYqLjI+Qk5WWl5iZ" +
+    "mpqZmZiXlpaUk5GQjYuKiIeGhISDhIOEhoeJi46Qk5WWmJmZmZiYl5aUkY+OjIqIiIeGhoiKjI6Qk5WWmJmZmZmXlJOQj42LiYeG" +
+    "hYaGh4iKjY+QkZWWmJiam5ycnJuZmZaVk5COi4qIh4aFhIWGh4mLjZCSlJWXmZmZmZeWlZSUkpGQj46Oj5CQkJGSlJaWlpaWlZST" +
+    "kpCOjIuKiYmHh4aHh4eIioqKjY2PkJKTk5SVlpaWmJeXlpaWlZSTk5GQj46Ni4uKiYmJiomKioyNjZCRk5OWlpaWl5mZmJiXlpSU" +
+    "lJOSkZGPj4+PkJGQkJGSkZKTkpGQj4+OjY2MioqKjI2NjY6PkJGTlJSVlZaWl5eXl5aVlpaXl5eXl5eXlpWUkZCPjo2MioiHh4eH" +
+    "iYqNj5CTk5iZmpucnJqamZeVk5OSkI6Ojo6Pj5GTk5SVlpaYl5eWlJOQjoyKh4WEg4ODhIeJjJGVmJ2gpKanqKaloqCblpKNioWE" +
+    "goGBg4WIi4+SlpmcnZ+fnp2bmZaTj42Lh4WEhIWHioyQkpWZm56fn6CgnZybmJSRjoyJhoSEgoOEhIWHio2OkZSWmp2en5+fnZ2b" +
+    "mZaTj4uIhYKBgH9/gIOFiIuOkZOWl5mampmXlZOQj4yKiYeGhoaHiImLjY6QlJSXl5iYmJmZmZeXlJWUlJOTkZCOjY2MjIqKioiI" +
+    "iYuMjY6QkZSVlpiZmJeYl5WUkpGPjYuKiIeIh4iJi42PkJOVlZeXl5eVk5OQj4uKh4aGhISEhIWHiYyQkpSWmJqbm5ybmZeVk5GQ" +
+    "j42Mi4uNjY+Rk5OUlZaWlpSTkpCPjo2NjIyMjI2Oj4+RkpOTlJWWlpWUk5KRkZCPjo6QkZGTlJWXl5mbnJ+fn52cnJuYlpKPioeE" +
+    "gX9+fn+BgoaLj5OZn6SorbCysa6rp6GakoqDfXl2dXZ3en+GjZaepaqvsrOysK2oop2VjomEf3x6eHl6foKGio+UmZ+jp6iqqqqq" +
+    "qqelop+cmJSQioaCfnt5eHh6en+ChoyRl5yfoqWoqKimo5+cl5OPi4iFhISEhYeLjZCTl5manJyamJeWlZOTkpGSkpOTk5OSlJOT" +
+    "k5KSkZGRk5WWl5mbnZ2fn56dmpiVkI6LiYaFhISGiYyPk5eanaChoqGgn5yal5SSkI6MioyNjo+PkJGSk5OSkZKSkpOTlJWWmJmb" +
+    "nZ2enp+enp2bmZaUko+Mi4mJiIiJiYmLjY+QkJKVl5ianJucnJ2cnJuZl5aTkY6NioiGhoWGh4iLjpGVmJudn6Cgn52bmZaSjouK" +
+    "h4WGh4mKjZGTlpqdn6Gio6OioJ6bmJOQjYqGg4GAgICBg4aIi4+SlZmdn6GjpKOkpKGgnpyZl5WTkI+NjIyLioqLi4uLjY6Ojo+P" +
+    "kZKVl5iZmpubm5ual5WTkI+Ni4qJiIqLjo+Rk5SWl5mYl5eWlJKRkI6NjIyLiomKiouLi42Oj5GSkpSVl5mampycm5yamJWSj4yJ" +
+    "hoSDg4OFh4qNkJWanqGkpqWlpKKempSQjIeEgH59fHx+foKFiI2RlZmdn6Kjo6Khn5yXlJCNioeGhISHiYuQkpaanqGkpaamo6Ge" +
+    "mpWQjIiEgoGAgIKEh4iMkJOVmJmampubm5mXl5aUlpaWlpiZmpyen6CgoKGfn5yZlpSQjImHhIOCgoOEh4qMj5OXm52goaGhn5uZ" +
+    "lpOPjIuLiYuNjpOXmp2go6SlpKKfnJmWko2LiIWGhYaHiIqOkJOWl5iZmZeXlpWUlJOUlJWWl5iYl5aWlJGPjouKiYqKjI+Tlpme" +
+    "oaSnp6ekop6ZlJCJhYF/fn+Bg4aKkJaZm56goJ6cmZaRjYiGhIKChIaKj5OWm6Ckp6ipp6WjoZ6alpGOi4mJiYqKi46Qk5WWmJiZ" +
+    "mJeYlpWUkpGRkI6Ojo6PkJOUlpeYmJmZmZeXk5GPjYyMi4yOj5OWm56ho6SmpaOgm5aRioeCf359f4GFipCVm5+jpKWlo5+bl5OO" +
+    "ioeGhoeJjJCUmZygpKWnp6WjoJ2ZlpOQjo2Njo+RlJiam5ydnZ2cmZiVk5KRkY+QkZKRkpOTlJSUk5OUlZaWlpiYmZqbnJycnZ6f" +
+    "oKCioaCfnpyalpORj4uKiYeIiYqLjpGUl5udoKKkpKKgn5qXk46KhoSDhISHjJCVmqGlqausqqmlop2ZlZCOioiGhoeIio2RlJaZ" +
+    "nJ2fnp2amJeUk5OTk5SVlZaWlZORjoqHgoB+fn+Dh4+WoKmwtru8uravppyRhn11b2ppam52fomTnqewtbe3s66mnpaNhoB8e3x/" +
+    "hIuTmZ+jpqelop+blpKNjIqLjI+Sl5mcn5+gn52dmpeVkY+OjYyNjpGTlZaYmZmZl5SQjIiEgYGBgoSJj5SboaWpq6yqpqCalI2H" +
+    "gn9+foCFiY+WnKKmqaqrqqeinZeRjYmFhISEh4mNkpabnZ+hoaCdmpaTkI6NjIyPkZaZm52foKGfnZuYlZOTkpKSk5SVlpiZmZiX" +
+    "lpSUkpCPjo6QkJKTlZaZnJyfn56dm5ualpOSkpGSk5WYm5yen5+dmpaTj4yJhYSGh4qNkpaaoKOmp6akop+cl5OPjImIiIiJi46R" +
+    "lZibnaCfn52al5SRjoyJiYiLjZCUl5yfoaGgn52ZlZKPjYyLi42OkpSXmpygoKGgoJ2al5SQjoyKioqNkJOXnJ+jpaampKKempWS" +
+    "jouJiYmLjZCRlJWYmJeXlpSTkJCOj5CSlJeanZ6goqOjoZ+dmpeUkY2KiYeHio2Tl5ygpKepqKWinZiUj4iEf35/gYSKkJigqKyy" +
+    "tbe2s7Crpp+Yk46JhoOChIaKjpOYnKCjpaempKKhoJ+enJqXmJaTj42Jh4SEhISHipGWnKKorLCysq6qp6Cak4+LiIeIio6UmZyi" +
+    "pKWlpKCdmJONiYeFhYeJj5OZn6OlpqajoJuVkIuGhIKDhouQlJqeoKChoJyXko6KiYiJio2TmJ+kp6iqqaekn5mUjIV/fHl5ent/" +
+    "hoyVnKGkp6mop6ShnpmWk5COjYuMjY6PkZOTlZaVlJOTkpGQkJCQkJKTlZaYl5eXlZSSkI6NjIqLjY6RlZebn6CipKWlop+blpCK" +
+    "hH56eHh5fYKKkZuiqa+0trWzr6mimpOMhoB8e3l5e36Bh4uPkZSVlJSTk5GRkpSXm52ho6WnqKelop6blZCLhoF9fHt8foGHjJKX" +
+    "nJ+ioqKhn52cmpmZmZmbnJyenp6cm5eUj4uHhIF+f4CCh42VnaSqrrKxr6ujmo+GfHRvbW5yeIGMlqGttLi6ubWvp5+WjoeCgIGE" +
+    "iY6WnqSprK2rqKKblY6Kh4WGiYyPk5ibnZ2cmZOOioaDgX+AgoeLkpicoKSlp6SinZmVj4qHhoWGh4uPk5ecn6GjpKSioJ6bmJSR" +
+    "j4yLiouNkJOYm6Cjo6KgnZmWkY6Mi4uMjY+PkJGRkY+OjY2QkZSXnJ+ipaenpqOgm5eSjYiEgYCAgISHjJGYnKCioqKfnJmVko+P" +
+    "kJKWmp6ip6qqqqeinJOLhH13dHJzd32Fj5qkrLO4ubi1rqackomCe3h2d3p/hYqPlJeYmJeVk4+OjIuNj5OWm5+hpKSkoZ6ZlZCM" +
+    "ioiIio6Sl52ipaeop6ShnJaSjYqHhYWFhomLjZGVmZ2jp6utra2sqKSfmZOPi4eEg4GAgYKDhIWFhoaIio6SlZqfpq2zt7y8urex" +
+    "qqCVi4J8eXp8goqTnKOoq6upo5yVjYiGhYaIjJKYnqKlpqain5qVkIyKiYiKjpCUmZ2foqOioJ2Yk42Hgn98e3x9gYWKkJWbn6Sn" +
+    "qaqrq6mmpKGempeSjouIh4aGhYWFhIWFh4mLj5OWmp6ho6SjoqCempeUk5ORkZKSk5GRjo2MiYiHhYSBgH98e3p7foOJkJieo6iq" +
+    "qqeloZ2ZlZSQkJCQk5aXmJiXlZCMh4N+eXZ0dHR5gIeQmaGorrKzsK2ooZqTjYiHhoWGh4uOkJGUlJSSkY6MiIWDgYB/gIGDhYiM" +
+    "j5KWmJyeoaKmp6epp6WkoJqTjYZ/e3Z0cXFwcnV5fIGGjJGWm5+hoqOioaCenJmWlZSTk5CRkI6MioeFhISBgH99fn5/gYODhYaH" +
+    "ioyPkpSWl5iZmpydn6Klqq2xsK+rpp+WjIJ4cGplYmJlanF5gYqTmqGlqKmpp6KfmpiWlZaZnZ+kpKSjn5mQh350bWdmZWpxeoON" +
+    "lp2ipKSinZiTjoqIiImLjpGUl5mampqXlJGOiomIiIqLjZGUl5udn52bmZWQjIeCfnx6e3+Ei5OdpKuyt7m5trConpSKgHl2dHV3" +
+    "fICFiouNjIuJh4eHio+Wnqewt7q7ubOropmPhoB8enx/g4qPlJiYmZeWk5GQjo2Mjo+Pj5CQjo2KiIaGh4mNk5mhqK+1ubq5ta2j" +
+    "l4p/dGtnZ2pweoWQm6Opq6umn5iQiYWFhomPlp2kq6+ysK2ooZqUjomIh4eJjZCTlZeZm52dnZ+dnJqYlpWUlZWVlZWUlZaWlpia" +
+    "m5ydnqChoaKgn52bmJKPjIiHhoiKjpCVmZuen6CfoJ+foKOkqKmrq6ekn5yWkIuHhIOEhoiLkJOVlpaWlpaXlpmcoKSpra+wr6yn" +
+    "oZqUjYiFhIWJjpOXmpycmpiVkY+NjIyNj5KVlpiZmZiWlZKSk5SXnKCkqKuurqyppKCalI6Lh4aHh4eJi4yLi4uLi42PkJWbn6Sp" +
+    "q6ysqaejn5qWlZSVlZaXl5aWk4+NiomIio2QlZuhpqeop6KblYyGgoKEipShrrjCxsfDu7CklYd8cm9vcniBipOZnZ2bl5ORj5CT" +
+    "mqKrtLzCxMK+s6ecjoR6dHN2e4KLlqCnrrCwraihm5KKhH98foGHjpefqrG2uru5tK2knJSOi4qMkJSZnJ6dmZWQioWAfn+CiJCb" +
+    "pKyytri2saynoZ2bmZqcn6Gko6KgnJqWk5GOjYqHg4B8eXh4fIONmae1ws3T1M/Guqqai350b21weIGNmJ+kp6ainJaRjYqLjZKX" +
+    "nKGko6KempaTkZGTlpugpaepp6Oclo6HgoCBhYyVnKKmpKCYj4V8dHJxeYOPnqy4wcXEwLarn5OIgX19gIeQl56ipaShmpKIfnVt" +
+    "Z2dpcn2Lm6y8x87RzcW6rJ2Ngnp2eH6GkJqgpaWjnZOMgXp2dnl/h5GdqbK5vb+9ubGooJeNhH54dnZ5gIiRmaGmqaejnJaOh4OB" +
+    "goeMkpidoaKfmpONiIaGipKbpa+3vLy5s6ujmpSPjIqHhYB5cm1oaW12hJWnuMXQ1dXPxbirnZCHgX+BhY2WnaOmpqKaj4V8c3Bv" +
+    "dHyIlqOut7y8t6+lmZCGgYCDiZGdqLG4vLu2raKWioB5dnV4f4eOlpyipamsra6vraiflYh7bmdkZ3OEmbLI2uXp49XBqZJ9a2Jf" +
+    "ZG55iJOfp6uqpp+Zko6Nj5efqK+1tbOupp2Ti4WAfn+BhYqOlZebn6KjpaOioZ6cmZaUkpKQkZSYnaKoqqqpo5yRiYJ9fYCFkJyo" +
+    "s7m9u7ato5iNhoGBgomPlpyfoZ+cmJSSj4+Pk5iepaqvsbKvqaKZkYuJh4uQl5ygoZ6cl5OQjo6Slpqen56em5eUkpKUlpqeoKKi" +
+    "n5qUj4mGhYaHi5CWnKOoq6ytqqekoZ2alZCLhoJ+enh6foaOmqewt729uLCkmIuDfX2Ci5afqK2tqqKZj4WAf4CGj5miqq2urKeg" +
+    "lo2HgoSIkJifo6Shm5aTkpSao6mvs7Gqn4+DeXNzeoSTo7C4vLu0q5+VjIeFh4qPlZujqa+ztbWxqp+Th3x3dnuCj52psbSzraSZ" +
+    "kImFhYqSm6Sqra2ppZ+YkoyIhoWIjZWboqisrKmknZaSjo2OkJGTlJOSkI+Ojo6Rlp2lrbO1tK+nnZOLhoOEh4uQmZ+kqaurp6GX" +
+    "jYN8eXqAipairbe7u7ewp52WkpCSlZicnp+goKKlqK2wsbGtpp2Rh396eXuAh5CZo6y0u7+/urKmmY2De3d4fIaOmKCmq66xsrO0" +
+    "tLKwq6ahnJaRi4eEgoB/gIKIjZaep7C3ury5ta+ppJ6cmJOPioR/fH6CipairbnCxsW/s6WXiH52dnh/h5KeqrS+wsXFv7itopeM" +
+    "hH19f4aOlp2fn56Zk5CQk5mgqrS8wcPBu7Oro52Xko+MioiGh4iLkJehrLa/xMO+taqflI6JiIiJjZGWmJuen6Kkqa2ytbi6urez" +
+    "rKOckIZ+enl+hI2VmqCio6Sko6GjpKmtsbS0sq2knJWPi4qLjpGTlpiZmpubmpqZmZudn6GjoqCenZ2dn56bl5KNioqKj5afpq+1" +
+    "uLm4tbCrp6OfnJqXlZGLhoB+f4OMlqGqsbOwq6WioaKnq62rpZ2Ti4OBhIqSm6SqrKysrKuqqaKck4qEgYGDhouQlJmcnqGkqK2z" +
+    "uLy8t66kmY+FfXZxbm1weIOSoK+6wMG6r6KUi4OCgoiOl5+qsbi9wsTCv7asnY5/c25vdYGOmaKnqKutr7CwsK+qpZ6ZlpaYnKCj" +
+    "p6qnopuSjYyOlp2jpKCak4yLjI+VnKKnq6ytq6mss7zDx8O4qJmKfHZ2e4OOmKGmp6Sho6arrrCwrKWZjIJ3cGtsd4eaqLS9xcrN" +
+    "y8nFu6qdj4aAfHh1dXh9goiQlZyjp6utqqWfmpiVlJegrLW8vry1rqegmI2FgH5/h5Sfrbi9vriploZ2bGlveomYp7K6wMK+urCq" +
+    "q6impqSipKisq6iflYqAe3x9hIyWo624vr62q6SdlpGNjo+Voq65wcbFvLKsopeJfnVydnuBiZOfq7fDyMKzoJGHfnyBkqS3vb+8" +
+    "saSQiIGAgoqSmpyjrbS5vcK8uq+dj4aAfYCDjZ2nsrm6r6CQgHVrbW51hJamt8PMzsOyoY99bmpreIukuMnPzcGwoJCDfoKHk6W4" +
+    "ydLTy72nkX5xZ19gZ3iNprvIyMWynIt3bnJ6gY+lvMXGvrKml4yFf4CDhYSGjY6Qj46RmqSvtrSxpJaMhoGBhYuUnaOnpZ2PfXNu" +
+    "bnmHk5+ssrSzraGRh314eYCRm6Glp6OdkIh6cG5qanJ/j5qora6loZeNhn58foeLlp+lp6SbkoZ7cW5vcHl6fISJjZWbn6GcmI6G" +
+    "iYmNkJWWmZudl5KIgHx7foeLkJWUj42Nh4N/fHp6e36Di4+NkpKOjYmHgYCDhoeKiYaGhYOAe3h5fH2GjJOWko+MhHx1dHd/goqQ" +
+    "k5OMioV/fXx9f4OGi5CQjouGgX54d3Z5fH+FioyNiomHhIF9fX2AgIWHioqIhoWDf318fH6BhIWIiIeGg4F/fn5+foGDhYWFhISD" +
+    "goKBgYCAgICAgICAgICA",
+  click:
+    "gICAgICAgICAgICAgICAgICAgYGBgYGBgIB/f39/gICBgYKCgoKBgYB/f3+AgIGCg4OCgoKBgH9/fn+BgoOEhISDgoF/fn5/f4CD" +
+    "hYaGhYWEg4OCgYB/f39/gYGCgYKEhYWEg4KBgICAgoGCgoKCgYCBgYCBhIWHiIiIhYOBf318e3x+f4KFhoaGgoF/fX1+fX+AgoWG" +
+    "iImJh4OCgH+AgoKEhIWGhoSCgH9+foCDhIaHhoaDg4GAfnx+gIKDhIeGhYWFg4ODgH+AgICAgICAgoKEhIeGgoKBgoCAfn5/goOE" +
+    "h4WFg4F/gICChISGhYeGg4F/fn+Cg4WHiYaEgX9/fnx9fX+CgoSEhYSEhIOCgoKDgoKDgoKBf4KCg4WGh4KDf39/f4KCgoKDg4GA" +
+    "gYSFhYaGh4SCgH9/gIKEhYWFg4B/fn+Bg4OGg4OFgoGBfX18fX2Bg4iIiYiFgn18fHt+gIKFhYOCgoKFhIaIiIWEgX9+fnx+gIB/" +
+    "goODgoSFh4eGiIeFg4OCgoF/f4CAhIaHhIWCgH9+foOFg4GDhIKBgYOEgoSGg4SCgn9/f36ChoSGh4WDgX5+f36BhIWEhIKBf31/" +
+    "gIKHhYmJh4eHhIOCgoKDgoF+gH6AgIKFh4WFhYKCf35+foGAgoWGiIaJhoJ+fYGAg4KDgYF+gX99f4OEhoiHhoaCf4F9fHx8foGD" +
+    "hIeGh4OBgIOEgoKCgICCgYB+fX5+gIOEhoSDgoCCgH5+gYB/f4CChoWChYF+fXyAgH+BgYKAf3+AgH+DgH19fnyCgYKCgoCAf35+" +
+    "gH+BfoF+foOAg4SFh4V+foGAgYCEgoF8fn99fYCAfXt7fH2AgIOGh4OBgoJ/foF+gX99f4J/e3p6eX+ChIiHhX+BfH+Af4B+fX9/" +
+    "fH1/f32Ce4GDgYGEhYKDf3x8enN7iHp8hYN+enp/goaAhYaAeniAhYB6gXqCgH6Be3l7fIN7gISFgYGCfYF4en2Gg4GEfoB9eYCE" +
+    "gX6HjIqGfXt/fH94gISBe4CCf3t9hIeFh4GDgHyHgYiBfHx0foN+i4l7iX56hH51hXyIhYN/ZoN7kIJ1iHx0tJ2fbhdyPLmykElZ" +
+    "XX26jI1aT4KJo5R7jyqxhYikb5Rek4iIoYepGaSFqLpLmlGJqWPFQ5pYdM1ttTuJimq9VLdWmJYozGq5aYufLqtpqpVgtC3AmZyR" +
+    "QcxXkrRgmk6baJmrZpk8tl6F0Ea2KKCFPdc4q2Vmm1nYUmdkk5dL4UmDcV7ARtpXXbNIwFOWck+dYqpdoXFFpVu+ZG2FLddVioFb" +
+    "mS20eIKdUJdKv31mqUaeSJauYLFEhFt7u0WoS4Z0cscuqk1kmFbRQXx/WLFfq1V9llacYL5Gb606u1yXekfHPaeRapdHnkahlXeH" +
+    "S8VQm4xTxiizcYvKPJhWm4RyyFCfUaJweM8ns1GLlF3aKYyEZqZUwkx8imOxY7pWcadRvV2ubkm0ULVkjHM9v1yifl6YPchgkY1e" +
+    "lz+xiYCfSZ9Rrn5dvkCeS6CzVLwsiHx0tE/BVXV+gLBUtFJ/imjGOqh0TMNYu2CFjjSzjYxseo0/p2aWd2qeO8J/bqRDsUyZq1mz" +
+    "VJhhhadhqk6QdYC8PbBhfZFhxEqYhEqtZapjfJlMp3GbfG6oSKN9ho1WqFSWmGOdXJ9bhKxeoU2MfXG7Q6ZwepNUulp8hm2cb6Vi" +
+    "cpdcpmmrZWCwRKmAeo9OrmiLmV2OcYp3f51mhFuSiXWpV5NwbKZVrWRylGSgcI54YZFronGFgmCdX5uNa5hKoHiDoFSjZ4GKe6Vg" +
+    "jXFwo3ubY3+CXql2hHJ4kleljHR/dZBmon5sh3WRYaKUaJBgkXSHol6YfXKLfZ9ijYF9iYafVouHZZ93kHV8k1yUoGGNdYl4gZB0" +
+    "jnaAgIifWZVrfJZup2GNfW6edJJyg39ppmiZa3OZY69nhYpbo2Gfg2eaYJt1hY5foGyAk2yeXJp2badlnl+JjV+mZ418dZFapXaE" +
+    "enmPapxzeY5fnWuZhl2dWZd6fZBikm6HgHuaW5d0eJxtmGCBn1WodIV+a5hln3p9hG+eYZp7dItln26JiGmPb457hYZomGqPenaX" +
+    "ZphmiYpul2OSd32Oc5Nqhn14lXaJcoOAdZl0gneDhHSacYJ5foR+lGiFfoGHd5pgkH1yl26Wa4SLaJZzinN8jmmdcZB0c5lklnuE" +
+    "eHqZZZR1kG95mV+edneLb5tjkIRxjGuScYuNaJRqi3x5nFyUfHuIgZNljHt8kHmNaY+Cc5hwkGqBjm6ab4V9eJhkl3OAgXOXaZR/" +
+    "dYtxl26NhWyWb418fpNmj355j22Uc4ODeJB3i3CAiXiNdoeAcJR0h397g3aNdoaJcopnn22Hi2GabImIcpVoj319jG+TcoKIeY5v" +
+    "j3txmW6MeIV8epRziHeGhnKTdYSDdpFolHp4jXCMb4yFc5Frj3CJhXOUbJB2hYlwlG6Hen2WZpNyfY50kWyIg22Ud4d1hoJwkXCK" +
+    "doSFb5V4goB8iG+Td36EdZJqkn9tnV+bboWTZJdxjHaAj2aWbop/fpBml3WBhniQcYx2gY1rnmmJhHCYa5ZyepNskXiEfXiOcY55" +
+    "gYZxkneFhHWMbJV4fItvlGuQfnOWZpR0hIlrmGyMe3yOcIp2inp7k2mUeH2Gd5ZmlHt5jnKYaY6DcZdtkHOFiW+Mfn2Feol1iHqH" +
+    "gXeTbY9+fIpvl2+HiHKPbJZvhItrkm+IhHaVaop5g4ZulXCHfYKFcZpphIxwjnKUcoCLb49yhYF0kHCMfXuObZB4f4V5jHKLfnuL" +
+    "eItsk3h9k2qQdIeDcpNvi3x9jG2UcYaEdpFqk3V8hnaTbZFzhYB7jW+TdXyPco53goR3jXONfHyJdY52hYF0j3OHe4KBeox0hXyA" +
+    "hHeMc4mEdJJvin16jHOLdoeDdZRsjXp/g3mSbYp/eoh3i3OIgHiOdI50gItxkXSEhXGRdId9f4Vyj3aFgHuId4x4gYd4iHmHfn6H" +
+    "c4t8gYV1lWmReH6ObZB2hYB8hnSOeICEe4l2inx9hHyGeYd8eIt1jHqEf3mMdol9fYh4hYGDfYCEeYp8goCAgn2Ef4CCeIp7gICB" +
+    "gnqLdYWGd4d7hH5+h3eGfIJ+gYJ6iHiEgH2JdIh8f4R6inWGf3uLdYx4gId1i3WNd3+EfIF+gXx/hXiLeYCGdI13hn19iHSMeYOE" +
+    "d41yi31/h3WLeIWCeIh4h3uEgXuLc4x6folzjXeEf3qOcI54gIR4inaKeH+IdYp8gIJ+hneNeYGEeIx1inx5jHKNeYGGdI14gn5/" +
+    "hXWLeoKFd4t3hYF8hXqIeIGMco50jnOFh3KRc4SCeYxzhn1/hnWNd4OEeIt3iXt9iHaJdod+fIh2hnmIfnePcoh+fYlzi3iAhnmJ" +
+    "dYiAeYx1i3eFf3uNcol8gYJ7iHaKfXuLdIt3g4R2jHaGgXmKdYp7hIJ8iHeIe4GGeIt4hIGAhXiLdoeBeol7g35+i26RdIOGd4l5" +
+    "iXmDgnqKeId9f4Z4iXqFfH+Hd4l7gYF7iXaKe3yJdol6g398h3qGfYGAfIp3h3yBgnuGe4KCeYh5g36BhHWNdoSDe4V6h3qAhnmI" +
+    "fIN+gIN6inmDhXqJd4d8fIh2iXmFf3qLdYh/fYZ4iHiKfXuGfn2DgX99h3mFgX6Fd4p6gYR7h3eIeoGIdYp4hIB7iXeHfH+GeYd8" +
+    "hH2AhXeJe4KAfYl0jHx9hnqId4l+fId4hn2BgnuGfIOCe4Z7g32FgXqHfYF/hIB3jnWBh3mEfId6fop2hn2Cf32Idoh9f4R7hnmH" +
+    "fX2LdYh6jHSDh3ONeoGBfoZ2iXuAhHuFeod9e4p4gYCDfX6Idod+g399iXWIfn6GeId7goN8hniFf3+EfIV7g4N5iHqDfIV/e4t2" +
+    "hn6BgXyJd4SCfYV5iniChHmGfn+BgIJ5iHx/hHyCfYh6gYV5g3+DfYCFeId+gIKAg3mDh3KOeoCBf4R5iXmBgX6Ee4h6goJ7hH2G" +
+    "eYOFdop7gYJ6iHiJfH+GeIl6hH2AhneIfIKBfYZ3h32Agn2FeoSAfYh3h35+hnuHeId9fYl4h3uBhHmJeISAf4F9h3iDg3uEfoR7" +
+    "goZ1iX6BgH6Gd4p9fYZ5h3qFf3yGfn6EfoCAhHuEgnuFfIV8goN5iXqCf4CEeIl8foR8gn+Cf32Ge4R/gYF7hnqEgXyFe4V9gIN8" +
+    "hXqEfoGEfIR8goJ7hnuCgH+Eeod5g4J6iHmFf36Eeoh6g36AgnqJeoKCfIR7iXp+iXeFfYV9fYp0hoF+gXyJdoWBgH6BhXeGgHyH" +
+    "fIN+gIR7h3mCg3yEfIZ7gYR6hXyDfYKCe4Z8goB9hHuEfn+EfIN9g35+g32DfoGCfIZ8hHyBg3uEfYJ/gYJ6hn59hX2CfoN+gYJ9" +
+    "gn6DfoCFeoR9gIN9hHyFfICFfIJ/hHuAhnuCgIJ8goV6hIB+g3uJeISCeoZ+g3uFf3yHe4N+goB6iXqBgn2Ee4h7gIZ4hnyDfoGD" +
+    "eoZ8gn+AhneIfn6EfIZ4h358hn2CfoKBe4h7g4B+hHuGfYCAgIJ6iHx9h3qEfISAfIZ7gYCBgX6DfIOBfYN8g32CgXuHeoOAgIJ7" +
+    "h3mDgX2CgICAf4J+gn6Dfn+GeYSAgH9+h3iDgnyBgIR7hIF8goGBfYKCfIV9hH2AhnmEgX+BgIN6g4F+gnyFfIOAgIB8hn19hX6B" +
+    "foV9fYd7hH2DgXuHfX+AgYF7h3uBgICBeol7f4N+gX2HfH2IeoKAgoB9hXyCf4CDeod6hX2CgnmHe4KCfYR8g3+Ag3uEfoGBgIJ8" +
+    "hXyBgnyFfIR8gYN6hn2AgYCCfYN/gX9/hHuEgH6BgIN8g4J7hH6BfoKBfYR9gYCAg3yCgn6AgoF8goJ+gIGCfIGFe4KAgX5/hXqD" +
+    "gICAfYZ+foKCfYCGe4CDfoB/g35+hnuDfoOBfIV+gH+DgHuGf36AhIB6iH59g4CCfISCe4R/g3uCg3yCgIJ8gYN8hH6Cf36FfIKA" +
+    "gYB8hX9/g36BfoV+f4R8gn6BgX2Df4F9g4F8hH+Bf4GDfYKCfoJ+g36Agn6DfoOAfoKBf36Efn6EfoF/gIF9goF/gX6Ee4KEfICD" +
+    "gHyDgn2CgYF8goJ8goCAf4CCf36CgIB+hH9+g4F9gIR9f4GBf3+Ef36DgH+Agn9/goF9gIN+f4KAfoCDfYCCgH9/hH59hX5/gIN+" +
+    "foV9gICCf36Df4B/goB9hH9+gYCBfIR/foKAgH6Df3+EfYJ/gn2BgX2EfYGDfIOAgH+CgXyEgICAgYJ8g4F9goCBfYR/foN+gn2C" +
+    "gX6BgIJ9g4B9g3+BfoKCe4V/f4CBgHyEgH2CgIF9g4F8g4CAfoOBfYKBf4CCgXyEgH6AgYB8hX59goF/f4N+foR9gYCAgX6DfYKA" +
+    "foN/gH+CgnqHfX+Df4B+g35/g36DfoOAfYR+gICCf3+EfoCAgYB9hX5+goCAfYV9f4N9gn6CgH2DfoKAgIN8g3+BfoGDfIKAf4B/" +
+    "g3yBg32BgIN8gYJ9gYCCfYGEfIGBgnyAhnqCgYF9goV5g4N9gIGDfIKCfIKAgn2CgnyCgX+Bf4F/gX+Cf36Efn+BgX9/hH5/gYGB" +
+    "fIZ+foN/gnyEf36Df4F9g4B8hX6AgIF/foV8gIJ/foCEfICEfIGAg32AhH2AgYN9gIR9gIGBf36EfYCBgYB9hH5+g3+BfoOAfYR9" +
+    "gn6Bgn6CgIJ9gYN7goF/foKDeoOCf32EgnqFgXyBgoF8g4F8goGBfYKCe4KCfn+BgnyBg32AgIJ9gIN+gIGBfoCDfoGAgX9+g36A" +
+    "f4KAfYV/foKBf36Efn6DgH9+hH5+g4B/f4OAfoR/f4CCgH2Df36BgYB+gYF+gYGAfoKAfoGAgX+AgICAf4N+foN/f3+EfH+FfYCC" +
+    "gX2BhHyBg39/gYN8gYJ+foKCe4KCfn+CgXyCg3yBgoF9goN7gYN/foKCe4KDfYCCgXyCgX6AgIJ8gIN+gICDfYCEfYCBg3yAhX2A" +
+    "goF+f4V9gIKBfoCFe4GCgH9/hHyAg39/gIR8f4V9f4KDfICEfX+DgH2Bgn2BgYCAf4J+gYCBgH6Df3+CgIF+goF9goCAfoKBfoKA" +
+    "gH+CgXyDgX9/gYJ8goF/f4KCe4ODfIGBgX2Cgn2BgYF+gYJ9gIGBf3+EfX+CgX1/hHx/goB/f4V9fYV+f3+Efn6Ef39/g4B9g4CA" +
+    "f4KCfIN/gX6CgX6DfoGAfYOAf3+DgHuFgH6Ag399hIB+gIJ/fYWAfYKBgH2EgX2CgX9+g4F9goF/f4KCfIKBfoCBgX2Cgn6AgYJ+" +
+    "gIN+f4GCfoCEfn+CgX5/hH1/gn9/f4R+foN/foGCf36Ef3+BgX9+g39/gIKAfYOAfYKAgH2Ef36Cf4F/gIF/gICCf36Efn+Bgn6A" +
+    "g35/gYF/f4R+foKAf36Ef32DgX5/g4B9g4F/f4OAfYOBfn+CgH2CgX9/gYJ9gYJ/f4GBfYGCf3+Agn6Agn9/gIJ/f4KAf4CBgH+C" +
+    "gH+AgYF/gYCAf4GCfYKBf3+BgH2CgX6BgIF/gIJ/f4GCfoCDf3+Cgn5/hX2AgoF/f4R+f4KAf36Df36EgH9/g35+g39/gIKAfYN/" +
+    "f4CBgX2DgH+AgYF9goB+gYGBfoKBfoKAgX6Agn6BgYF/gIJ+gIGAf4CCfoCBgX+Agn+AgYCBfoKBfYKAf36DgH6CgX6AgYB/gIGA" +
+    "foKCfIKCgH6Cgn2Bgn5/gYF9gYJ+f4GCfYGCf3+Bgn2Ag35/gYJ+gIN+gIGBf3+Cf3+Agn9+g39/gIGAfoKAf4CBgX6BgYB/gIJ+" +
+    "gIKAf4CCfoCCgH+Ag35/g4B/f4N/foOBfn+Efn6DgH6Ag35+g39/gIKAfYOBfYCDf32EgH2Bgn99hIB+gYGAfYSAfoGBgH2DgX2C" +
+    "gYB+goF9goGAf4GBfoKAgH+Agn6BgYB/gIJ+gIF/gICCfoCCf4F/gn9/goCAgIKAfoN/f4CCgH6DgH+AgoB+goB/gIGBfYKCfYGB" +
+    "gH2CgX2Bgn9/gYF+gIGAfoGDfYCDgH6Bg32Ag39/gYJ/foN/f4CCf36DgH+BgYB+goB/gYGAf4GAf4GAgX9/gYCAf4J/f4GAgH+C" +
+    "gH6CgIB/gYF+gYF/foKBfYGCf36CgX2Bgn9/goJ9gYJ/foKCfIKDfX+CgH2Cgn6BgYB/gYF/gICBf3+Dfn+BgX+Agn6AgYB/f4J/" +
+    "f4GAf3+CgH+CgICAgYB/gYCAf4GBfoGBgH6BgX6BgX9/gYF+gIJ/f4KAfoGCfoCCgH6BgX+AgoB/gIKAfoKAf4CCgH6CgX6AgoB+" +
+    "goF+gIKAfoOAfYGBf3+CgX6CgH+AgYB/gICBf4CCf4CBgX+Agn6AgYB/gIJ/f4GAf4CCf3+BgX+AgYB/gIF/f4KAfoGCf36DgH6B" +
+    "gX9+goB+gYF/f4KAfoGBf3+BgX6BgICAgYF/gIGAf4GCfoCCf3+Agn6Agn9/gYF/gIJ/f4GBf3+Bf4CAgIF/gICAf4CCfYGCf3+B" +
+    "gX6Bgn6AgYF+gYJ+gIGBfoCCfoCBgX+Agn+AgYF/f4N/f4GBf3+Df36CgX+Agn9/gYB/f4KAf4GAgH+BgH+AgIF/gIF/f4GBfoCC" +
+    "foCBgH+BgX+AgYF/gIJ/gICBf3+Cf3+BgX9/gn9/gYF/f4OAfoGCfn+Df36CgH+Agn9/goB/gIJ/f4KAf4CCgH+CgH+AgYB/gYF/" +
+    "f4GAf4GBf4CBgH6BgX+AgYB/gYGAgIGBf4CBgICAgX9/gYB/gIF/f4KAf4GBf3+CgH+BgX9/goB/gIJ/f4KBfoGCf3+CgH6BgX9/" +
+    "goF+gIJ/f4GCfoCCf3+CgH6BgX+AgYF/gIGAgICBgICBgICAgIB/gIGAf4GBf4CBgH+BgX+AgoB/gYGAf4KAf4GBgH+CgX6BgYB/" +
+    "goF+gYGAf4KBfoGBf3+BgX6BgX9/gIJ+gIJ/f4GBfoGCfoCBgH+AgX+AgYF/gIJ/f4GBf3+Df3+CgH+AgX9/gYCAf4GAf4GAgH+B" +
+    "gH+BgICAgIF/gIGAf4GBf4CBgH+BgX+AgYB/gIF/gIGAf4CBf4CCgH+Agn9/goB/gIJ/f4KAf4CCf3+CgH+AgYB/gYF/gIGAfoKA" +
+    "foGBf3+CgH+BgYB/gYF+gYGAf4GBf4CCgH+BgX+AgYCAgIGAgIGAgH+BgH+BgICAgYB/gICAf4GBf4CBgH+BgX+Agn9/gYF/f4KA" +
+    "f4GBf3+CgH+BgYB/gYB+gYF/f4GBf4GBgH+BgX+BgYCAgIF/gIGAf4CBgICBgICAgYCAgICAgIGAf4GBf4CBgICBgX+BgYCAgIGA" +
+    "gIGAf4CBf4CBgH+AgX+AgYB/gYGAf4GAf4GBf4CBgH+BgX+AgYB/gYF/gIGAf4GBf4CBgH+BgYCAgYB/gYF/gIGAgICBgICBgICA" +
+    "gYCAgICAgIGAgICAgICBgICAgYCAgICAgIGAgIGAgICBgICBgH+AgYCAgYCAgIGAgIGAgICBgH+BgX+AgYB/gYCAgIGAgICBgICB" +
+    "gICAgYCAgYCAgIGAgIGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" +
+    "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"
+};
+const effects = {};
+const audioStatus = select('audio-status');
+let audioContext, master, echo, nextNoteAt = 0, noteIndex = 0, songBeat = 0, muted = false;
+
+function syncAudioUI() {
+  const playing = audioContext?.state === 'running' && !muted;
+  audioToggle.classList.toggle('playing', playing);
+  audioToggle.setAttribute('aria-label', playing ? '关闭声音' : '开启声音');
+  audioToggle.setAttribute('aria-pressed', String(playing));
+  audioStatus.textContent = playing ? '声音已开启' : '声音已暂停';
+}
+
+function initSound() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) {
+    audioToggle.disabled = true;
+    return;
+  }
+  audioContext = new Audio();
+  audioContext.addEventListener('statechange', syncAudioUI);
+  master = audioContext.createGain();
+  master.gain.value = muted ? 0 : .65;
+  master.connect(audioContext.destination);
+  echo = audioContext.createDelay(.3);
+  const wet = audioContext.createGain();
+  echo.delayTime.value = .169;
+  wet.gain.value = .15;
+  echo.connect(wet).connect(master);
+  for (const [kind, encoded] of Object.entries(effectPCM)) {
+    const samples = atob(encoded);
+    const buffer = audioContext.createBuffer(1, samples.length, 12000);
+    const out = buffer.getChannelData(0);
+    for (let i = 0; i < out.length; i++) out[i] = (samples.charCodeAt(i) - 128) / 128;
+    effects[kind] = buffer;
+  }
+}
+
+function resumeSound() {
+  try {
+    if (!audioContext) initSound();
+    if (!audioContext) return;
+    if (audioContext.state === 'running') syncAudioUI();
+    else audioContext.resume().then(syncAudioUI, syncAudioUI);
+  } catch {
+    syncAudioUI();
+  }
+}
+
+function pauseSound(reset = false) {
+  if (!audioContext) return;
+  if (reset) {
+    const playingContext = audioContext;
+    audioContext = null;
+    nextNoteAt = noteIndex = songBeat = 0;
+    playingContext.close().catch(syncAudioUI);
+    syncAudioUI();
+  } else if (audioContext.state === 'running') {
+    audioContext.suspend().catch(syncAudioUI);
+  }
+}
+
+function toggleSound() {
+  if (!muted && audioContext?.state !== 'running') {
+    resumeSound();
+    return;
+  }
+  muted = !muted;
+  if (master && audioContext) master.gain.setTargetAtTime(muted ? 0 : .65, audioContext.currentTime, .018);
+  syncAudioUI();
+  if (!muted) resumeSound();
+}
+
+function playEffect(kind, at = audioContext?.currentTime, level = kind === 'click' ? .22 : .36) {
+  if (audioContext?.state !== 'running' || !effects[kind] || muted) return;
+  const source = audioContext.createBufferSource();
+  const gain = audioContext.createGain();
+  source.buffer = effects[kind];
+  gain.gain.value = level;
+  source.connect(gain).connect(master);
+  source.start(at);
+}
+
+function strike(note, at, decay, level, bell) {
+  const frequency = 440 * 2 ** ((note - 69) / 12);
+  const overtones = bell ? [1, .25, .082] : [1];
+  overtones.forEach((weight, partial) => {
+    const osc = audioContext.createOscillator(), volume = audioContext.createGain();
+    const end = at + decay / (1 + partial * .49);
+    osc.frequency.value = frequency * (partial + 1);
+    volume.gain.setValueAtTime(.0001, at);
+    volume.gain.exponentialRampToValueAtTime(level * weight, at + .007);
+    volume.gain.exponentialRampToValueAtTime(.0001, end);
+    osc.connect(volume).connect(master);
+    if (bell) volume.connect(echo);
+    osc.start(at);
+    osc.stop(end + .012);
+  });
+}
+
+function scheduleMusic() {
+  if (audioContext?.state !== 'running' || document.hidden) return;
+  const now = audioContext.currentTime;
+  if (nextNoteAt < now) nextNoteAt = now + .015;
+  while (nextNoteAt <= now + .12) {
+    const [note, bass, beats, bassBeats = beats] = chorus[noteIndex];
+    if (note) strike(note, nextNoteAt, .27 + beats * QUARTER * .78, .16, true);
+    if (bass) strike(bass, nextNoteAt, .13 + bassBeats * QUARTER * .7, .037, false);
+    // The 1923 edition calls for accompaniment on jingling glasses.
+    if (songBeat % 2 === 0) playEffect('click', nextNoteAt + .013, .068);
+    songBeat += beats;
+    nextNoteAt += beats * QUARTER;
+    noteIndex++;
+    if (noteIndex === chorus.length) {
+      noteIndex = songBeat = 0;
+      nextNoteAt += QUARTER * .5;
+    }
+  }
+}
+
+
+const sendForm = select('share-form'), share = select('share');
+const giftTo = select('gift-to'), giftFrom = select('gift-from'), shareLink = select('share-link');
+const copyStatus = select('copy-status'), linkRow = select('link-row');
+let copyVersion = 0;
+
+function changeShape(target) {
+  if (target === morphTo) return;
+  morphFrom = morph; morphTo = target; morphAt = clock;
+  nextMorphAt = clock + Xmas.MORPH_SECONDS + (target === SCATTER ? DISPLAY_NEBULA : DISPLAY_TREE);
+  scene.dataset.stage = target === SCATTER ? 'scatter-out' : 'gather';
+  if (target === SCATTER) {
+    burst(centerX, centerY * .89, 'firework', 0);
+    volleyAt = clock + .20; volleyIndex = 0;
+    playEffect('burst');
+    if (audioContext) playEffect('click', audioContext.currentTime + .11, .13);
+  } else {
+    volleyAt = Infinity;
+    playEffect('gather');
+  }
+}
+
+const volleyPositions = [[.22, .32], [.76, .28], [.47, .17], [.81, .53], [.19, .52], [.54, .61], [.35, .25]];
+function nextFirework(index) {
+  const coordinates = volleyPositions[index % volleyPositions.length];
+  burst(width * coordinates[0], height * coordinates[1], 'firework', index % fireworkColors.length);
+}
+function automaticFireworks() {
+  if (clock >= volleyAt && volleyIndex < 6) {
+    nextFirework(volleyIndex++);
+    volleyAt += .38;
+  }
+  const age = clock - growAt;
+  if (age >= grandAt && age < FIREWORK_SHOW_AT + FIREWORK_SHOW_SECONDS && grandIndex < 16) {
+    nextFirework(grandIndex++ + 2);
+    grandAt += .38;
+  }
+}
+
+function acceptTap({ x, y }) {
+  const rect = sky.getBoundingClientRect();
+  burst(x - rect.left, y - rect.top);
+  playEffect('click');
+}
+
+function showWords() {
+  const age = clock - greetingAt;
+  const count = Math.max(0, Math.floor((age - .56) * 15));
+  const total = dedication.length + wish.length;
+  if (typed === Math.min(count, total + 1)) return;
+  typed = Math.min(count, total + 1);
+  recipientLine.textContent = dedication.slice(0, count).join('');
+  blessingLine.textContent = wish.slice(0, Math.max(0, count - dedication.length)).join('');
+  signatureLine.hidden = !sender || count <= total;
+}
+
+function openScene(event) {
+  if (stage !== 'intro') return;
+  // 音频解锁留在原生点击的同步调用栈内。
+  resumeSound();
+  const gift = start.querySelector('.star-seal').getBoundingClientRect();
+  const rect = sky.getBoundingClientRect();
+  burst(gift.x - rect.x + gift.width / 2, gift.y - rect.y + gift.height / 2, 'gift');
+  growAt = clock;
+  grandAt = FIREWORK_SHOW_AT; grandIndex = 0;
+  scene.dataset.stage = stage = 'grow';
+  start.disabled = true;
+  start.classList.add('opening');
+  replay.hidden = audioToggle.hidden = false;
+  greeting.hidden = false;
+  if (event.detail === 0) audioToggle.focus({ preventScroll: true });
+}
+
+function replayScene(event) {
+  pauseSound(true);
+  clearPointers();
+  yaw = 0; pitch = -.18; zoom = targetZoom = 1; released = 1.5;
+  morph = morphFrom = morphTo = TREE; morphAt = -Infinity; nextMorphAt = volleyAt = Infinity;
+  typed = -1;
+  recipientLine.textContent = blessingLine.textContent = '';
+  signatureLine.hidden = true;
+  for (const spark of sparks) spark.life = 0;
+  greeting.style.opacity = '0';
+  greeting.hidden = tools.hidden = replay.hidden = audioToggle.hidden = true;
+  scene.dataset.stage = stage = 'intro';
+  start.hidden = start.disabled = false;
+  start.classList.remove('opening');
+  if (event.detail === 0) start.focus({ preventScroll: true });
+}
+
+function updateScene(dt, now) {
+  if (pendingTap && now - pendingTap.at > TAP_WINDOW) {
+    acceptTap(pendingTap);
+    pendingTap = null;
+  }
+  if (clock >= nextMorphAt) changeShape(morphTo === TREE ? SCATTER : TREE);
+  morph = interpolate(morphFrom, morphTo, clock - morphAt);
+  if (morph === morphTo) {
+    const settled = morph === TREE ? 'tree' : 'nebula';
+    if (scene.dataset.stage !== settled) scene.dataset.stage = settled;
+  }
+  zoom = mix(zoom, targetZoom, 1 - Math.exp(-dt * 13));
+  if (!pointers.size) {
+    released = Math.min(1.6, released + dt);
+    const decay = Math.exp(-dt * 3.25);
+    const auto = mix(.29, .23, morph) * (reduced.matches ? .23 : 1) * smooth(clamp((released - 1) / .5));
+    yaw += (yawVelocity + auto) * dt;
+    pitch = clamp(pitch + pitchVelocity * dt, -.6, .6);
+    yawVelocity *= decay; pitchVelocity *= decay;
+  }
+  automaticFireworks();
+  showWords();
+}
+
+function animate(now) {
+  const elapsed = previousFrame === null ? 0 : Math.max(0, (now - previousFrame) / 1000);
+  const dt = Math.min(.05, elapsed);
+  previousFrame = now;
+  clock += elapsed;
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, width, height);
+  paintAurora();
+  paintBokeh();
+  paintSnow(dt, false);
+  if (stage !== 'intro') {
+    const progress = growth(clock - growAt);
+    if (stage === 'grow') {
+      yaw += dt * (reduced.matches ? .02 : .085);
+      if (clock - growAt >= .4 && !start.hidden) start.hidden = true;
+      if (progress === 1) {
+        stage = 'scene'; scene.dataset.stage = 'tree';
+        greetingAt = clock; nextMorphAt = clock + DISPLAY_TREE;
+        tools.hidden = false;
+      }
+    } else updateScene(dt, now);
+    const labelIn = smooth(clamp((progress - .92) / .08));
+    greeting.style.opacity = labelIn * (1 - morph * .34);
+    renderScene(progress, dt);
+    scheduleMusic();
+  }
+  paintSnow(dt, true);
+  raf = requestAnimationFrame(animate);
+}
+
+function resize() {
+  width = Math.max(1, scene.clientWidth); height = Math.max(1, scene.clientHeight);
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  sky.width = Math.round(width * dpr); sky.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  centerX = width / 2;
+  centerY = height * (height < 640 ? .376 : .406);
+  unit = Math.min(width * .91, height * (height < 640 ? .51 : .58));
+  greeting.style.setProperty('--greeting-y', (centerY + unit * .59) + 'px');
+  const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+  const count = window.innerWidth < 768 ? (lowPower ? 1600 : 2180) : 3000;
+  if (particles.length !== count) prepareParticles(count);
+  prepareLandscape();
+}
+
+function visibility() {
+  document.documentElement.toggleAttribute('data-paused', document.hidden);
+  if (document.hidden) {
+    cancelAnimationFrame(raf);
+    previousFrame = null; raf = 0;
+    clearPointers();
+    pauseSound();
+  } else {
+    if (!raf) raf = requestAnimationFrame(animate);
+    if (stage !== 'intro' && audioContext) resumeSound();
+  }
+}
+
+function openShare() {
+  giftTo.value = recipient === '你' ? '' : recipient;
+  giftFrom.value = sender;
+  linkRow.hidden = true;
+  copyStatus.textContent = '';
+  if (share.open) return;
+  if (typeof share.showModal === 'function') share.showModal();
+  else share.setAttribute('open', '');
+}
+function closeShare() {
+  copyVersion++;
+  if (typeof share.close === 'function') share.close();
+  else share.removeAttribute('open');
+}
+async function makeLink(event) {
+  event.preventDefault();
+  const link = new URL(location.href);
+  link.search = ''; link.hash = '';
+  const to = cleanName(giftTo.value), from = cleanName(giftFrom.value);
+  if (to) link.searchParams.set('to', to);
+  if (from) link.searchParams.set('from', from);
+  const value = link.href;
+  const version = ++copyVersion;
+  shareLink.value = value;
+  linkRow.hidden = false;
+  const local = link.protocol === 'file:' ? '这是本机文件地址，可通过局域网或 HTTPS 地址生成给朋友的链接。' : '';
+  try {
+    await navigator.clipboard.writeText(value);
+    if (version === copyVersion) copyStatus.textContent = local || '链接已复制，可以粘贴到微信聊天。';
+  } catch {
+    if (version === copyVersion) copyStatus.textContent = local || '请长按链接并复制。';
+  }
+}
+
+start.addEventListener('click', openScene);
+replay.addEventListener('click', replayScene);
+audioToggle.addEventListener('click', toggleSound);
+select('gift-again').addEventListener('click', openShare);
+select('close-share').addEventListener('click', closeShare);
+share.addEventListener('close', () => { copyVersion++; });
+sendForm.addEventListener('submit', makeLink);
+sky.addEventListener('pointerdown', pointerStart);
+sky.addEventListener('pointermove', pointerMove);
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) sky.addEventListener(name, pointerEnd);
+sky.addEventListener('wheel', event => {
+  if (stage !== 'scene') return;
+  event.preventDefault();
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
+  targetZoom = clamp(targetZoom * Math.exp(-delta * .0014), .6, 2.2);
+}, { passive: false });
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+document.addEventListener('visibilitychange', visibility);
+window.addEventListener('pagehide', () => pauseSound());
+window.addEventListener('pageshow', event => { if (event.persisted) visibility(); });
+resize();
+visibility();
+  </script>
+</body>
+</html>
